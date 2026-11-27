@@ -1,0 +1,105 @@
+﻿using clinica_veterinaria.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
+
+namespace clinica_veterinaria.Controllers
+{
+    public class PropietariosController : Controller
+    {
+        private readonly IGestionar<Propietario> gestionar;
+
+        public PropietariosController(IGestionar<Propietario> gestionar)
+        {
+            this.gestionar = gestionar;
+        }
+
+        public IActionResult Index()
+        {
+            return View(gestionar.ConsultarTodos());
+        }
+
+        [HttpGet]
+        public IActionResult Propietarios(int id = 0)
+        {
+            if (id == 0)
+            {
+                return View(new Propietario());
+            }
+
+            var propietario = gestionar.ConsultarId(id);
+            if (propietario is null)
+            {
+                return NotFound();
+            }
+
+            return View(propietario);
+        }
+
+        [HttpPost]
+        public IActionResult Propietarios(int id, [Bind("Documento,Nombre,Apellido,Correo,Telefono")] Propietario propietario)
+        {
+            propietario.IdPropietario = id;
+
+            if (string.IsNullOrWhiteSpace(propietario.Telefono))
+            {
+                ModelState.AddModelError(nameof(Propietario.Telefono), "El teléfono es obligatorio.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(propietario);
+            }
+
+            try
+            {
+                if (id == 0)
+                {
+                    gestionar.Crear(propietario);
+                }
+                else
+                {
+                    gestionar.Actualizar(propietario);
+                }
+            }
+            catch (Exception e)
+            {
+                if (string.IsNullOrWhiteSpace(e.Message))
+                {
+                    ModelState.AddModelError("", "Ocurrio un error al guardar los datos");
+
+                }
+                else
+                {
+                    ModelState.AddModelError("", e.Message);
+                }
+                return View(propietario);
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        public IActionResult CambiarEstado(int id)
+        {
+            try
+            {
+                gestionar.CambiarEstado(id);
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception e)
+            {
+                if (string.IsNullOrWhiteSpace(e.Message))
+                {
+                    ModelState.AddModelError("", "Ocurrio un error al guardar los datos");
+
+                }
+                else
+                {
+                    ModelState.AddModelError("", e.Message);
+                }
+                return View(nameof(Index), gestionar.ConsultarTodos());
+            }
+        }
+    }
+}

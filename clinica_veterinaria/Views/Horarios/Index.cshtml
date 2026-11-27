@@ -1,0 +1,62 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<HorarioVeterinario>
+
+<div class="mx-auto" style="width:50%">
+    <h1>Horarios de @ViewBag.VeterinarioNombre</h1>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <a asp-action="Horarios" asp-route-veterinarioId="@ViewBag.VeterinarioId"
+       class="btn btn-primary mb-3">Nuevo horario</a>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Día</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var horario in Model)
+            {
+                <tr>
+                    <td>@horario.DiaSemana</td>
+                    <td>@horario.HoraInicio.ToString("HH:mm")</td>
+                    <td>@horario.HoraFin.ToString("HH:mm")</td>
+                    <td>
+                        @if (horario.Activo)
+                        {
+                            <span>Activo</span>
+                        }
+                        else
+                        {
+                            <span>Inactivo</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Horarios"
+                           asp-route-id="@horario.IdHorarioVeterinario"
+                           asp-route-veterinarioId="@horario.VeterinarioId"
+                           class="btn btn-outline-primary btn-sm">Editar</a>
+
+                        <form asp-action="CambiarEstado" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@horario.IdHorarioVeterinario" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                Cambiar estado
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a asp-controller="Veterinarios" asp-action="Index" class="btn btn-secondary">Volver</a>
+</div>

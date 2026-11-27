@@ -1,0 +1,47 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<Propietario>
+<div class="mx-auto" style="width:40%">
+    <h1>Propietarios</h1>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <a asp-action="Formulario" class="btn btn-primary mb-3">Nuevo propietario</a>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var propietario in Model)
+            {
+                <tr>
+                    <td>@propietario.Documento</td>
+                    <td>@propietario.Nombre @propietario.Apellido</td>
+                    <td>@propietario.Telefono</td>
+                    <td>@(propietario.Activo ? "Activo" : "Inactivo")</td>
+                    <td>
+                        <a asp-action="Formulario" asp-route-id="@propietario.IdPropietario">
+                            Editar
+                        </a>
+                        <form asp-action="CambiarEstado" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@propietario.IdPropietario" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                @(propietario.Activo ? "Inactivar" : "Activar")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

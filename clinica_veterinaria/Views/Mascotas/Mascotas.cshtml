@@ -1,0 +1,59 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model Mascota
+
+<div class="mx-auto" style="width:50%">
+    @if (Model.IdMascota == 0)
+    {
+        <h1>Nueva mascota</h1>
+    }
+    else
+    {
+        <h1>Editar mascota</h1>
+    }
+
+    <form asp-action="Mascotas" method="post">
+        <input type="hidden" name="id" value="@Model.IdMascota" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="IdPropietario" class="form-label">Propietario</label>
+            <select asp-for="IdPropietario" asp-items="ViewBag.Propietarios"
+                    class="form-select" required>
+                <option value="">Selecciona un propietario</option>
+            </select>
+            <span asp-validation-for="IdPropietario" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" required />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Especie" class="form-label"></label>
+            <input asp-for="Especie" class="form-control" required />
+            <span asp-validation-for="Especie" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Raza" class="form-label"></label>
+            <input asp-for="Raza" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FechaNacimiento" class="form-label">Fecha de nacimiento</label>
+            <input asp-for="FechaNacimiento" type="date" asp-format="{0:yyyy-MM-dd}"
+                   class="form-control" />
+            <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>

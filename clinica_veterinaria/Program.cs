@@ -1,4 +1,5 @@
 using clinica_veterinaria.Data;
+using clinica_veterinaria.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,11 @@ builder.Services.AddDbContext<ClinicaVeterinariaContext>(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddScoped<IGestionar<Propietario>, GestionarPropietarios>();
+builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
+builder.Services.AddScoped<IGestionar<Veterinario>, AdministrarVeterinarios>();
+
 
 var app = builder.Build();
 

@@ -1,0 +1,47 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HorarioVeterinario
+
+<div class="mx-auto" style="width:50%">
+    <h1>Horario de @ViewBag.VeterinarioNombre</h1>
+
+    <form asp-action="Horarios" method="post">
+        <input type="hidden" name="id" value="@Model.IdHorarioVeterinario" />
+        <input asp-for="VeterinarioId" type="hidden" />
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="DiaSemana" class="form-label">Día</label>
+            <select asp-for="DiaSemana" class="form-select">
+                <option value="Monday">Lunes</option>
+                <option value="Tuesday">Martes</option>
+                <option value="Wednesday">Miércoles</option>
+                <option value="Thursday">Jueves</option>
+                <option value="Friday">Viernes</option>
+                <option value="Saturday">Sábado</option>
+                <option value="Sunday">Domingo</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HoraInicio" class="form-label">Hora inicial</label>
+            <input asp-for="HoraInicio" type="time" asp-format="{0:HH:mm}"
+                   class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HoraFin" class="form-label">Hora final</label>
+            <input asp-for="HoraFin" type="time" asp-format="{0:HH:mm}"
+                   class="form-control" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+
+        <a asp-action="Index" asp-route-veterinarioId="@Model.VeterinarioId"
+           class="btn btn-secondary">Volver</a>
+    </form>
+</div>

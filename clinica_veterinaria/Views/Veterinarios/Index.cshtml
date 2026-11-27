@@ -1,0 +1,54 @@
+﻿@model List<Veterinario>
+
+<div class="mx-auto" style="width:50%">
+    <h1>Veterinarios</h1>
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <a asp-action="Veterinarios" class="btn btn-primary mb-3">Nuevo veterinario</a>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var veterinario in Model)
+            {
+                string estado = "Inactivo";
+                string accion = "Activar";
+
+                if (veterinario.Activo)
+                {
+                    estado = "Activo";
+                    accion = "Inactivar";
+                }
+
+                <tr>
+                    <td>@veterinario.Documento</td>
+                    <td>@veterinario.Nombre @veterinario.Apellido</td>
+                    <td>@veterinario.Telefono</td>
+                    <td>@estado</td>
+                    <td>
+                        <a asp-action="Veterinarios" asp-route-id="@veterinario.IdVeterinario"
+                           class="btn btn-outline-primary btn-sm">Editar</a>
+                        <a asp-controller="Horarios" asp-action="Index"
+                           asp-route-veterinarioId="@veterinario.IdVeterinario"
+                           class="btn btn-outline-primary btn-sm">Horarios</a>
+                        <form asp-action="CambiarEstado" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@veterinario.IdVeterinario" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                @accion
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
