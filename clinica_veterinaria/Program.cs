@@ -13,10 +13,14 @@ builder.Services.AddDbContext<ClinicaVeterinariaContext>(options =>
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-builder.Services.AddScoped<IGestionar<Propietario>, GestionarPropietarios>();
-builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
-builder.Services.AddScoped<IGestionar<Veterinario>, AdministrarVeterinarios>();
 
+builder.Services.AddScoped<IGestionar<Propietario>, GestionarPropietarios>();
+builder.Services.AddScoped<IConsultar<Propietario>>(servicios => servicios.GetRequiredService<IGestionar<Propietario>>());
+builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
+builder.Services.AddScoped<IGestionar<Veterinario>, GestionarVeterinarios>();
+builder.Services.AddScoped<IGestionar<HorarioVeterinario>, GestionarHorarios>();
+builder.Services.AddScoped<IGestionar<Medicamento>, GestionarMedicamentos>();
+builder.Services.AddScoped<IGestionar<Servicio>, GestionarServicios>();
 
 var app = builder.Build();
 

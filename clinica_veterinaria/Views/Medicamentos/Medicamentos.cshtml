@@ -1,0 +1,42 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model Medicamento
+
+<div class="mx-auto" style="width:50%">
+    @if (Model.IdMedicamento == 0)
+    {
+        <h1>Nuevo medicamento</h1>
+    }
+    else
+    {
+        <h1>Editar medicamento</h1>
+    }
+
+    <form asp-action="Medicamentos" method="post">
+        <input type="hidden" name="id" value="@Model.IdMedicamento" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" required />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Presentacion" class="form-label">Presentación</label>
+            <input asp-for="Presentacion" class="form-control" required />
+            <span asp-validation-for="Presentacion" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Concentracion" class="form-label">Concentración</label>
+            <input asp-for="Concentracion" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>

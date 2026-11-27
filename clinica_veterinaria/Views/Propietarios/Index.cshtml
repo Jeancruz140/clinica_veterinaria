@@ -9,8 +9,14 @@
 
     <div asp-validation-summary="All" class="text-danger"></div>
 
-    <a asp-action="Formulario" class="btn btn-primary mb-3">Nuevo propietario</a>
-
+    <a asp-action="Propietarios" class="btn btn-primary mb-3">Nuevo propietario</a>
+    <form asp-action="Index" method="get" class="d-flex gap-2 mb-3">
+        <input type="search" name="busqueda" value="@ViewBag.Busqueda"
+               class="form-control" aria-label="Buscar por documento o nombre"
+               placeholder="Documento o nombre" />
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </form>
     <table class="table">
         <thead>
             <tr>
@@ -30,7 +36,7 @@
                     <td>@propietario.Telefono</td>
                     <td>@(propietario.Activo ? "Activo" : "Inactivo")</td>
                     <td>
-                        <a asp-action="Formulario" asp-route-id="@propietario.IdPropietario">
+                        <a asp-action="Propietarios" asp-route-id="@propietario.IdPropietario">
                             Editar
                         </a>
                         <form asp-action="CambiarEstado" method="post" class="d-inline">

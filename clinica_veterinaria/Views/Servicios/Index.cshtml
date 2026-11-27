@@ -1,0 +1,56 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model List<Servicio>
+
+<div class="mx-auto" style="width:50%">
+    <h1>Servicios</h1>
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <a asp-action="Servicios" class="btn btn-primary mb-3">Nuevo servicio</a>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Costo</th>
+                <th>Duración</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var servicio in Model)
+            {
+                string estado = "Inactivo";
+                string accion = "Activar";
+
+                if (servicio.Activo)
+                {
+                    estado = "Activo";
+                    accion = "Inactivar";
+                }
+
+                <tr>
+                    <td>@servicio.Nombre</td>
+                    <td>@servicio.Costo</td>
+                    <td>@servicio.DuracionHoras h</td>
+                    <td>@estado</td>
+                    <td>
+                        <a asp-action="Servicios" asp-route-id="@servicio.IdServicio"
+                           class="btn btn-outline-primary btn-sm">Editar</a>
+
+                        <form asp-action="CambiarEstado" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@servicio.IdServicio" />
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                @accion
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

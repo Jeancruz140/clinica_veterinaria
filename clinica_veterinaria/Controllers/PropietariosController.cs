@@ -14,9 +14,19 @@ namespace clinica_veterinaria.Controllers
             this.gestionar = gestionar;
         }
 
-        public IActionResult Index()
+        public IActionResult Index(string? busqueda)
         {
-            return View(gestionar.ConsultarTodos());
+            var propietarios = gestionar.ConsultarTodos();
+            var criterio = busqueda?.Trim();
+            ViewBag.Busqueda = criterio;
+
+            if (string.IsNullOrEmpty(criterio))
+            {
+                return View(propietarios);
+            }
+
+            var resultados = propietarios.Where(propietario => propietario.Documento.Contains(criterio, StringComparison.OrdinalIgnoreCase));
+            return View(resultados.ToList());
         }
 
         [HttpGet]

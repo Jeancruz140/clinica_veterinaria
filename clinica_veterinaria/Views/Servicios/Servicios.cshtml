@@ -1,0 +1,50 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model Servicio
+
+<div class="mx-auto" style="width:50%">
+    @if (Model.IdServicio == 0)
+    {
+        <h1>Nuevo servicio</h1>
+    }
+    else
+    {
+        <h1>Editar servicio</h1>
+    }
+
+    <form asp-action="Servicios" method="post">
+        <input type="hidden" name="id" value="@Model.IdServicio" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" required />
+            <span asp-validation-for="Nombre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Descripcion" class="form-label">Descripción</label>
+            <textarea asp-for="Descripcion" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Costo" class="form-label"></label>
+            <input asp-for="Costo" type="text" inputmode="decimal"
+                   class="form-control" required />
+            <span asp-validation-for="Costo" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DuracionHoras" class="form-label">Duración en horas</label>
+            <input asp-for="DuracionHoras" type="number" min="1" max="3"
+                   class="form-control" required />
+            <span asp-validation-for="DuracionHoras" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+    </form>
+</div>
