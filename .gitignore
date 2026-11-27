@@ -338,8 +338,7 @@ OpenCover/
 # Azure Stream Analytics local run output
 ASALocalRun/
 
-# MSBuild Binary and Structured Log
-*.binlog
+# MSBuild Binary and Structured vbinlog
 
 # NVidia Nsight GPU debugger configuration file
 *.nvuser
@@ -361,3 +360,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+.vs
+.bin
+obj/
