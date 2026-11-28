@@ -40,7 +40,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new HorarioVeterinario { VeterinarioId = veterinarioId });
             }
 
-            var horario = gestionar.ConsultarId(id);
+            Horario horario = gestionar.ConsultarId(id);
 
             if (horario is null || horario.VeterinarioId != veterinarioId)
             {
@@ -95,7 +95,7 @@ namespace clinica_veterinaria.Controllers
         [HttpPost]
         public IActionResult CambiarEstado(int id)
         {
-            var horario = gestionar.ConsultarId(id);
+            Horario horario = gestionar.ConsultarId(id);
 
             if (horario is null || !CargarVeterinario(horario.VeterinarioId))
             {
@@ -116,7 +116,7 @@ namespace clinica_veterinaria.Controllers
 
         private bool CargarVeterinario(int id)
         {
-            var veterinario = veterinarios.ConsultarId(id);
+            Veterinario veterinario = veterinarios.ConsultarId(id);
 
             if (veterinario is null)
             {

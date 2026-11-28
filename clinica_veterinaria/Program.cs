@@ -15,12 +15,19 @@ builder.Services.AddControllersWithViews();
 
 
 builder.Services.AddScoped<IGestionar<Propietario>, GestionarPropietarios>();
-builder.Services.AddScoped<IConsultar<Propietario>>(servicios => servicios.GetRequiredService<IGestionar<Propietario>>());
+builder.Services.AddScoped<IConsultar<Propietario>, GestionarPropietarios>();
 builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
 builder.Services.AddScoped<IGestionar<Veterinario>, GestionarVeterinarios>();
 builder.Services.AddScoped<IGestionar<HorarioVeterinario>, GestionarHorarios>();
 builder.Services.AddScoped<IGestionar<Medicamento>, GestionarMedicamentos>();
 builder.Services.AddScoped<IGestionar<Servicio>, GestionarServicios>();
+builder.Services.AddScoped<IGestionarCitas, GestionarCitas>();
+builder.Services.AddScoped<IOperacionesCitas, OperacionesCitas>();
+builder.Services.AddScoped<IOperacionesAtencion, OperacionesAtencion>();
+builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
+builder.Services.AddScoped<IConsultarHistoria, GestionarMascotas>();
+
+
 
 var app = builder.Build();
 

@@ -8,11 +8,17 @@ namespace clinica_veterinaria.Controllers
     {
         private readonly IGestionar<Mascota> gestionar;
         private readonly IConsultar<Propietario> propietarios;
+        private readonly IConsultarHistoria historiaClinica;
 
-        public MascotasController(IGestionar<Mascota> gestionar, IConsultar<Propietario> propietarios)
+        public MascotasController(
+            IGestionar<Mascota> gestionar, 
+            IConsultar<Propietario> propietarios,
+            IConsultarHistoria historia
+            )
         {
             this.gestionar = gestionar;
             this.propietarios = propietarios;
+            this.historiaClinica = historia;
         }
 
         public IActionResult Index()
@@ -29,7 +35,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new Mascota());
             }
 
-            var mascota = gestionar.ConsultarId(id);
+            Mascota? mascota = gestionar.ConsultarId(id);
             if (mascota is null)
             {
                 return NotFound();
@@ -89,7 +95,7 @@ namespace clinica_veterinaria.Controllers
 
             if (id > 0)
             {
-                var mascotaActual = gestionar.ConsultarId(id);
+                Mascota? mascotaActual = gestionar.ConsultarId(id);
 
                 if (mascotaActual is not null)
                 {
@@ -124,6 +130,17 @@ namespace clinica_veterinaria.Controllers
             }
         }
 
+        [HttpGet]
+        public IActionResult HistoriaClinica(int id)
+        {
+            Mascota? mascota = gestionar.ConsultarId(id);
+            if (mascota is null)
+            {
+                return NotFound();
+            }
+            ViewBag.HistoriaClinica = historiaClinica.ConsultaHistoriaClinica(mascota);
+            return View(nameof(Index), gestionar.ConsultarTodos());
+        }
         private void CargarPropietarios(int idPropietarioActual)
         {
             ViewBag.Propietarios = propietarios.ConsultarTodos()

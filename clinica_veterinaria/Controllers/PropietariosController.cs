@@ -16,8 +16,8 @@ namespace clinica_veterinaria.Controllers
 
         public IActionResult Index(string? busqueda)
         {
-            var propietarios = gestionar.ConsultarTodos();
-            var criterio = busqueda?.Trim();
+            List<Propietario> propietarios = gestionar.ConsultarTodos();
+            string? criterio = busqueda?.Trim();
             ViewBag.Busqueda = criterio;
 
             if (string.IsNullOrEmpty(criterio))
@@ -25,8 +25,8 @@ namespace clinica_veterinaria.Controllers
                 return View(propietarios);
             }
 
-            var resultados = propietarios.Where(propietario => propietario.Documento.Contains(criterio, StringComparison.OrdinalIgnoreCase));
-            return View(resultados.ToList());
+            List<Propietario> resultados = propietarios.Where(propietario => propietario.Documento.Contains(criterio, StringComparison.OrdinalIgnoreCase)).ToList();
+            return View(resultados);
         }
 
         [HttpGet]
@@ -37,7 +37,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new Propietario());
             }
 
-            var propietario = gestionar.ConsultarId(id);
+            Propietario propietario = gestionar.ConsultarId(id);
             if (propietario is null)
             {
                 return NotFound();

@@ -31,7 +31,7 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Veterinario veterinario)
         {
-            var veterinarioExistente = ConsultarId(veterinario.IdVeterinario);
+            Veterinario? veterinarioExistente = ConsultarId(veterinario.IdVeterinario);
             if (veterinarioExistente is null)
             {
                 throw new Exception("El veterinario no existe.");
@@ -48,8 +48,7 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var veterinario = ConsultarId(id);
-
+            Veterinario? veterinario = ConsultarId(id);
             if (veterinario is null)
             {
                 throw new Exception("El veterinario no existe.");

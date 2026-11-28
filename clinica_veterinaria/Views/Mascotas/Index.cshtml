@@ -8,51 +8,134 @@
 <div class="mx-auto" style="width:40%">
     <h1>Mascotas</h1>
 
-    <div asp-validation-summary="All" class="text-danger"></div>
+    @if (ViewData["HistoriaClinica"] is HistoriaClinica historia)
+    {
 
-    <a asp-action="Mascotas" class="btn btn-primary mb-3">Nueva mascota</a>
+        <h2>Historia clínica de @historia.NombreMascota</h2>
+        <a asp-action="Index" class="btn btn-outline-secondary mb-3">Cerrar historia</a>
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Nombre</th>
-                <th>Especie</th>
-                <th>Raza</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var mascota in Model)
-            {
-                string estado = "Inactivo";
-                string accion = "Activar";
+        @if (historia.Registros.Count == 0)
+        {
+            <p>Esta mascota todavía no tiene atenciones registradas.</p>
+        }
 
-                if (mascota.Activo)
+        @foreach (RegistroHistoriaClinica registro in historia.Registros)
+        {
+            <section class="border rounded p-3 mb-3">
+                <h3>Atención del @registro.Atencion.FechaAtencion.ToString("dd/MM/yyyy HH:mm")</h3>
+                <p><strong>Diagnóstico</strong> @registro.Atencion.Diagnostico</p>
+                <p><strong>Tratamiento</strong> @registro.Atencion.Tratamiento</p>
+                <p><strong>Observaciones</strong> @registro.Atencion.Observaciones</p>
+
+                @if (registro.Servicios.Count > 0)
                 {
-                    estado = "Activo";
-                    accion = "Inactivar";
+                    <h4>Servicios</h4>
+                    <ul>
+                        @foreach (AtencionServicio detalle in registro.Servicios)
+                        {
+                            string nombreServicio = $"Servicio #{detalle.IdServicio}";
+
+                            if (historia.NombresServicios.ContainsKey(detalle.IdServicio))
+                            {
+                                nombreServicio = historia.NombresServicios[detalle.IdServicio];
+                            }
+
+                            <li>@nombreServicio — @detalle.Costo.ToString("N2") COP</li>
+                        }
+                    </ul>
                 }
 
-                <tr>
-                    <td>@mascota.Nombre</td>
-                    <td>@mascota.Especie</td>
-                    <td>@mascota.Raza</td>
-                    <td>@estado</td>
-                    <td>
-                        <a asp-action="Mascotas"
-                           asp-route-id="@mascota.IdMascota"
-                           class="btn btn-outline-primary btn-sm">Editar</a>
+                @if (registro.Recetas.Count > 0)
+                {
+                    <h4>Recetas</h4>
+                    <ul>
+                        @foreach (Receta receta in registro.Recetas)
+                        {
+                            string nombreMedicamento = $"Medicamento #{receta.IdMedicamento}";
 
-                        <form asp-action="CambiarEstado" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@mascota.IdMascota" />
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                @accion
-                            </button>
-                        </form>
-                    </td>
+                            if (historia.NombresMedicamentos.ContainsKey(receta.IdMedicamento))
+                            {
+                                nombreMedicamento = historia.NombresMedicamentos[receta.IdMedicamento];
+                            }
+
+                            <li>
+                                <strong>@nombreMedicamento</strong>
+                                <div>Dosis @receta.Dosis</div>
+                                <div>Frecuencia @receta.Frecuencia</div>
+                                <div>Duración @receta.Duracion</div>
+                                <div>@receta.Indicaciones</div>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                @if (registro.Remisiones.Count > 0)
+                {
+                    <h4>Remisiones</h4>
+                    <ul>
+                        @foreach (Remision remision in registro.Remisiones)
+                        {
+                            <li><strong>@remision.ClinicaDestino</strong> — @remision.Observaciones</li>
+                        }
+                    </ul>
+                }
+
+                <p><strong>Total de servicios</strong> @registro.Total.ToString("N2") COP</p>
+            </section>
+        }
+    }
+    else
+    {
+    
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <a asp-action="Mascotas" class="btn btn-primary mb-3">Nueva mascota</a>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Especie</th>
+                    <th>Raza</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @foreach (Mascota mascota in Model)
+                {
+                    string estado = "Inactivo";
+                    string accion = "Activar";
+
+                    if (mascota.Activo)
+                    {
+                        estado = "Activo";
+                        accion = "Inactivar";
+                    }
+
+                    <tr>
+                        <td>@mascota.Nombre</td>
+                        <td>@mascota.Especie</td>
+                        <td>@mascota.Raza</td>
+                        <td>@estado</td>
+                        <td>
+                            <a asp-action="Mascotas"
+                               asp-route-id="@mascota.IdMascota"
+                               class="btn btn-outline-primary btn-sm">Editar</a>
+                            <a asp-action="HistoriaClinica" asp-route-id="@mascota.IdMascota"
+                               class="btn btn-outline-primary btn-sm">Historia clínica</a>
+
+                            <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@mascota.IdMascota" />
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    @accion
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
 </div>

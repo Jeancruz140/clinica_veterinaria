@@ -25,10 +25,10 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Propietario propietario)
         {
-            var propietarioExistente = ConsultarId(propietario.IdPropietario);
+            Propietario? propietarioExistente = ConsultarId(propietario.IdPropietario);
             if (propietarioExistente == null)
             {
-                throw new InvalidOperationException("El propietario no existe.");
+                throw new Exception("El propietario no existe.");
             }
 
             propietarioExistente.Documento = propietario.Documento.Trim();
@@ -42,14 +42,15 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var propietario = ConsultarId(id)
-                ?? throw new InvalidOperationException("El propietario no existe.");
-
+            Propietario propietario = ConsultarId(id);
+            if (propietario is null)
+            {
+                throw new Exception("El propietario no existe.");
+            }
             if (propietario.Activo && contexto.Mascotas.Any(m =>
                 m.IdPropietario == id && m.Activo))
             {
-                throw new InvalidOperationException(
-                    "No se puede inactivar a un propietario que tiene mascotas activas.");
+                throw new Exception("No se puede inactivar a un propietario que tiene mascotas activas.");
             }
 
             propietario.Activo = !propietario.Activo;

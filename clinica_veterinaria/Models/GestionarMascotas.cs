@@ -1,8 +1,9 @@
 ﻿using clinica_veterinaria.Data;
+using clinica_veterinaria.Models.enums;
 
 namespace clinica_veterinaria.Models
 {
-    public class GestionarMascotas : IGestionar<Mascota>
+    public class GestionarMascotas : IGestionar<Mascota>, IConsultarHistoria
     {
         private readonly ClinicaVeterinariaContext contexto;
 
@@ -30,8 +31,11 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Mascota mascota)
         {
-            var mascotaExistente = ConsultarId(mascota.IdMascota)
-                ?? throw new Exception("La mascota no existe.");
+            Mascota? mascotaExistente = ConsultarId(mascota.IdMascota);
+            if (mascotaExistente is null)
+            {
+                throw new Exception("La mascota no existe.");
+            }
             if (mascotaExistente.Activo || mascotaExistente.IdPropietario != mascota.IdPropietario)
             {
                 ValidarPropietarioActivo(mascota.IdPropietario);
@@ -48,8 +52,11 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var mascota = ConsultarId(id)
-                ?? throw new Exception("La mascota no existe.");
+            Mascota? mascota = ConsultarId(id);
+            if (mascota is null)
+            {
+                throw new Exception("La mascota no existe.");
+            }
 
             if (!mascota.Activo)
             {
@@ -60,6 +67,66 @@ namespace clinica_veterinaria.Models
             mascota.FechaModificacion = DateTime.UtcNow;
 
             contexto.SaveChanges();
+        }
+
+        public HistoriaClinica ConsultarHistoriaClinica(Mascota mascota)
+        {
+            List<Cita> citasMascota = contexto.Citas.
+                Where(c => c.IdMascota == mascota.IdMascota && c.Estado == EstadoCita.Atendida)
+                .ToList();
+
+            // obtiene las atenciones de las citas
+            List<Atencion> atenciones = new List<Atencion>();
+            foreach (Cita cita in citasMascota)
+            {
+                Atencion? atencion = contexto.Atenciones
+                    .FirstOrDefault(a => a.IdCita == cita.IdCita);
+                if (atencion is not null)
+                {
+                    atenciones.Add(atencion);
+                }
+            }
+            atenciones = atenciones.OrderByDescending(a => a.FechaAtencion).ToList();
+
+            // obtiene el detalle de cada atencion
+            List<int> idsAtenciones = atenciones
+                .Select(atencion => atencion.IdAtencion).ToList();
+            List<AtencionServicio> servicios = contexto.AtencionesServicios
+                .Where(servicio => idsAtenciones.Contains(servicio.IdAtencion))
+                .ToList();
+            List<Receta> recetas = contexto.Receta
+                .Where(receta => idsAtenciones.Contains(receta.IdAtencion))
+                .ToList();
+            List<Remision> remisiones = contexto.Remision
+                .Where(remision => idsAtenciones.Contains(remision.IdAtencion))
+                .ToList();
+
+            // ontengo los ids de los registros para consultar su nombre
+            List<int> idsMedicamentos = recetas.Select(receta => receta.IdMedicamento).Distinct().ToList();
+            List<int> idsServicios = servicios.Select(servicio => servicio.IdServicio).Distinct().ToList();
+            
+            //empiezo a registrar historia
+            HistoriaClinica historia = new HistoriaClinica();
+            historia.NombreMascota = mascota.Nombre;
+            historia.NombresMedicamentos = contexto.Medicamentos
+                .Where(m => idsMedicamentos.Contains(m.IdMedicamento))
+                .ToDictionary(m => m.IdMedicamento, m => m.Nombre);
+            historia.NombresServicios = contexto.Servicios
+                .Where(s => idsServicios.Contains(s.IdServicio))
+                .ToDictionary(s => s.IdServicio, s => s.Nombre);
+            foreach(Atencion atencionServicio in atenciones)
+            {
+                RegistroHistoriaClinica registroHistoria = new RegistroHistoriaClinica();
+                int idAtencion = atencionServicio.IdAtencion;
+                registroHistoria.Atencion = atencionServicio;
+                registroHistoria.Recetas = recetas.Where(r => r.IdAtencion == idAtencion).ToList();
+                registroHistoria.Remisiones = remisiones.Where(r => r.IdAtencion == idAtencion).ToList();
+                registroHistoria.Servicios = servicios.Where(s => s.IdAtencion == idAtencion).ToList();
+                registroHistoria.Total = servicios.Sum(s => s.Costo);
+                historia.Registros.Add(registroHistoria);
+            }
+
+            return historia;
         }
 
         private void ValidarPropietarioActivo(int idPropietario)

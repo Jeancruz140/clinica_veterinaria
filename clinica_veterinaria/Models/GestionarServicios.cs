@@ -32,8 +32,7 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Servicio servicio)
         {
-            var existente = ConsultarId(servicio.IdServicio);
-
+            Servicio existente = ConsultarId(servicio.IdServicio);
             if (existente is null)
             {
                 throw new Exception("El servicio no existe.");
@@ -50,8 +49,7 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var servicio = ConsultarId(id);
-
+            Servicio? servicio = ConsultarId(id);
             if (servicio is null)
             {
                 throw new Exception("El servicio no existe.");

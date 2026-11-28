@@ -25,7 +25,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new Servicio());
             }
 
-            var servicio = gestionar.ConsultarId(id);
+            Servicio servicio = gestionar.ConsultarId(id);
 
             if (servicio is null)
             {

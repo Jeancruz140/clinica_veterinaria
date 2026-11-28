@@ -31,7 +31,7 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(HorarioVeterinario horario)
         {
-            var existente = ConsultarId(horario.IdHorarioVeterinario);
+            HorarioVeterinario? existente = ConsultarId(horario.IdHorarioVeterinario);
             if (existente is null || existente.VeterinarioId != horario.VeterinarioId)
             {
                 throw new Exception("El horario no existe para este veterinario.");
@@ -56,7 +56,7 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var horario = ConsultarId(id);
+            HorarioVeterinario? horario = ConsultarId(id);
             if (horario is null)
             {
                 throw new Exception("El horario no existe.");
@@ -106,16 +106,16 @@ namespace clinica_veterinaria.Models
 
         private void ValidarCitasPendientes(HorarioVeterinario actual, HorarioVeterinario? nuevo)
         {
-            var citas = contexto.Citas.Where(
+            List<Cita> citas = contexto.Citas.Where(
                 c => c.IdVeterinario == actual.VeterinarioId 
                 && c.Estado == EstadoCita.Pendiente
                 )
                 .ToList();
 
-            foreach (var cita in citas)
+            foreach (Cita cita in citas)
             {
-                var inicio = TimeOnly.FromDateTime(cita.FechaInicio);
-                var fin = TimeOnly.FromDateTime(cita.FechaFin);
+                DateTime inicio = TimeOnly.FromDateTime(cita.FechaInicio);
+                DateTime fin = TimeOnly.FromDateTime(cita.FechaFin);
 
                 if (cita.FechaInicio.DayOfWeek != actual.DiaSemana ||
                     inicio < actual.HoraInicio || fin > actual.HoraFin)

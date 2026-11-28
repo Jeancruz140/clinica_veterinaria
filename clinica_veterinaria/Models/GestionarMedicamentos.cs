@@ -33,7 +33,7 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Medicamento medicamento)
         {
-            var existente = ConsultarId(medicamento.IdMedicamento);
+            Medicamento? existente = ConsultarId(medicamento.IdMedicamento);
 
             if (existente is null)
             {
@@ -50,7 +50,7 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            var medicamento = ConsultarId(id);
+            Medicamento? medicamento = ConsultarId(id);
 
             if (medicamento is null)
             {
