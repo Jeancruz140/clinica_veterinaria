@@ -68,7 +68,7 @@ namespace clinica_veterinaria.Models
         private void RegistrarServicios(int idAtencion, DatosAtencion modelo)
         {
             // selecciona el servicio para atender
-            List<int> idsServicios = modelo.ServiciosSeleccionados.ToList();
+            List<int> idsServicios = modelo.ServiciosSeleccionados.Distinct().ToList();
             if (idsServicios.Count == 0)
             {
                 throw new Exception("Selecciona al menos un servicio prestado.");
@@ -76,6 +76,10 @@ namespace clinica_veterinaria.Models
             List<Servicio> servicios = contexto.Servicios
                 .Where(s => s.Activo && idsServicios.Contains(s.IdServicio))
                 .ToList();
+            if (servicios.Count != idsServicios.Count)
+            {
+                throw new Exception("hay servicios inactivos");
+            }
 
             foreach (Servicio servicio in servicios)
             {
@@ -91,8 +95,18 @@ namespace clinica_veterinaria.Models
 
         private void RegistrarReceta(int idAtencion, DatosAtencion modelo)
         {
+            if (!modelo.IdMedicamento.HasValue && 
+                string.IsNullOrWhiteSpace(modelo.Dosis) && 
+                string.IsNullOrWhiteSpace(modelo.Indicaciones) &&
+                string.IsNullOrWhiteSpace(modelo.Frecuencia) && 
+                string.IsNullOrWhiteSpace(modelo.Duracion)
+                )
+            {
+                return; // No se registrará receta si no hay datos
+            }
             if (!modelo.IdMedicamento.HasValue ||
                 string.IsNullOrWhiteSpace(modelo.Dosis) ||
+                string.IsNullOrWhiteSpace(modelo.Indicaciones) ||
                 string.IsNullOrWhiteSpace(modelo.Frecuencia) ||
                 string.IsNullOrWhiteSpace(modelo.Duracion)
                 )
@@ -119,6 +133,12 @@ namespace clinica_veterinaria.Models
 
         private void RegistrarRemision(int idAtencion, DatosAtencion modelo)
         {
+            if (string.IsNullOrWhiteSpace(modelo.ClinicaDestino) &&
+                string.IsNullOrWhiteSpace(modelo.MotivoRemision)
+                )
+            {
+                return;
+            }
             if (string.IsNullOrWhiteSpace(modelo.ClinicaDestino) ||
                 string.IsNullOrWhiteSpace(modelo.MotivoRemision)
                 )

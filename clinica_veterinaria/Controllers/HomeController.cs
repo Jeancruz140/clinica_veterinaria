@@ -8,11 +8,20 @@ namespace clinica_veterinaria.Controllers
     {
         private readonly IGestionarInformes gestionarInformes;
         private readonly IGenerarPdf generarPdf;
+        private readonly IConsultar<Mascota> consultarMascotas;
+        private readonly IConsultar<Veterinario> consultarVeterinarios;
 
-        public HomeController(IGestionarInformes gestionarInformes, IGenerarPdf generarPdf)
+        public HomeController(
+            IGestionarInformes gestionarInformes, 
+            IGenerarPdf generarPdf, 
+            IConsultar<Mascota> consultarMascotas, 
+            IConsultar<Veterinario> consultarVeterinarios
+         )
         {
             this.gestionarInformes = gestionarInformes;
             this.generarPdf = generarPdf;
+            this.consultarMascotas = consultarMascotas;
+            this.consultarVeterinarios = consultarVeterinarios;
         }
 
         [HttpGet]
@@ -48,8 +57,10 @@ namespace clinica_veterinaria.Controllers
             }
 
             List<Cita> citas = gestionarInformes.ConsultarCitas(informe);
-            byte[] archivo = generarPdf.GenerarInformeCitas(citas);
-            string nombre = $"InformeCitas_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            List<Mascota> mascotas = consultarMascotas.ConsultarTodos();
+            List<Veterinario> veterinarios = consultarVeterinarios.ConsultarTodos();
+            byte[] archivo = generarPdf.GenerarInformeCitas(citas, mascotas,veterinarios);
+            string nombre = $"InformeCitas_{DateTime.Now:yyyyMMdd}.pdf";
 
             return File(archivo, "application/pdf", nombre);
         }

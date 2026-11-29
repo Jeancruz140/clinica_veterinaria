@@ -35,12 +35,12 @@
 
         <div class="mb-3">
             <label asp-for="IdServicio" class="form-label">ID del servicio</label>
-            <input asp-for="IdServicio" type="number" class="form-control" />
+            <input asp-for="IdServicio" type="tel" class="form-control" />
         </div>
 
         <div class="mb-3">
             <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
-            <input asp-for="IdVeterinario" type="number" class="form-control" />
+            <input asp-for="IdVeterinario" type="tel" class="form-control" />
         </div>
 
         <button type="submit" class="btn btn-primary">Consultar</button>
@@ -108,10 +108,7 @@
             </table>
 
             <h2 class="mt-4">Citas por estado</h2>
-            <canvas id="graficaCitas"
-                    data-pendientes="@pendientes"
-                    data-atendidas="@atendidas"
-                    data-canceladas="@canceladas"></canvas>
+            <canvas id="graficaCitas" data-pendientes="@pendientes" data-atendidas="@atendidas" data-canceladas="@canceladas"></canvas>
         }
 
         <h2 class="mt-4">Servicios prestados</h2>
@@ -123,7 +120,7 @@
         }
         else
         {
-            <table class="table">
+            <table id="tablaServicios" class="table">
                 <thead>
                     <tr>
                         <th>Servicio</th>
@@ -142,6 +139,9 @@
                     }
                 </tbody>
             </table>
+            <div class="mx-auto mb-4" style="max-width:320px">
+                <canvas id="graficaServicios"></canvas>
+            </div>
         }
 
         <h2 class="mt-4">Veterinarios con mayor demanda</h2>
@@ -152,7 +152,7 @@
         }
         else
         {
-            <table class="table">
+            <table id="tablaVeterinarios" class="table">
                 <thead>
                     <tr>
                         <th>Veterinario</th>
@@ -169,6 +169,7 @@
                     }
                 </tbody>
             </table>
+            <canvas id="graficaVeterinarios"></canvas>
         }
         <h2 class="mt-4">Horarios de mayor demanda</h2>
 
@@ -178,7 +179,7 @@
         }
         else
         {
-            <table class="table">
+            <table id="tablaHorarios" class="table">
                 <thead>
                     <tr>
                         <th>Franja horaria</th>
@@ -197,6 +198,7 @@
                     }
                 </tbody>
             </table>
+            <canvas id="graficaHorarios"></canvas>
         }
     }
 </div>
@@ -231,5 +233,82 @@
                 }
             });
         }
+        function dibujarGrafica(idTabla, idGrafica, etiqueta, tipo, color) {
+            const tabla = document.getElementById(idTabla);
+            const canvas = document.getElementById(idGrafica);
+
+            if (!tabla || !canvas) {
+                return;
+            }
+
+            const filas = Array.from(tabla.querySelectorAll("tbody tr"));
+
+            if (tipo === "line") {
+                filas.sort((primera, segunda) =>
+                    primera.cells[0].textContent.trim().localeCompare(
+                        segunda.cells[0].textContent.trim()
+                    )
+                );
+            }
+
+            const nombres = [];
+            const cantidades = [];
+
+            for (const fila of filas) {
+                nombres.push(fila.cells[0].textContent.trim());
+                cantidades.push(Number(fila.cells[1].textContent.trim()));
+            }
+
+            const datos = {
+                label: etiqueta,
+                data: cantidades,
+                backgroundColor: color
+            };
+
+            const opciones = {
+                plugins: {
+                    legend: { display: tipo === "doughnut", position: "bottom" }
+                }
+            };
+
+            if (tipo === "bar") {
+                datos.borderRadius = 6;
+                datos.maxBarThickness = 22;
+                opciones.indexAxis = "y";
+                opciones.scales = {
+                    x: { beginAtZero: true, ticks: { precision: 0 } }
+                };
+            }
+
+            if (tipo === "line") {
+                datos.borderColor = color;
+                datos.pointRadius = 5;
+                opciones.scales = {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                };
+            }
+
+            new Chart(canvas, {
+                type: tipo,
+                data: {
+                    labels: nombres,
+                    datasets: [datos]
+                },
+                options: opciones
+            });
+        }
+
+        dibujarGrafica(
+            "tablaServicios", "graficaServicios", "Servicios realizados", "doughnut",
+            ["#198754", "#0d6efd", "#ffc107", "#6f42c1", "#dc3545"]
+        );
+
+        dibujarGrafica(
+            "tablaVeterinarios", "graficaVeterinarios", "Citas asignadas", "bar", "#0d6efd"
+        );
+
+        dibujarGrafica(
+            "tablaHorarios", "graficaHorarios", "Citas por franja", "line", "#6f42c1"
+        );
     </script>
 }

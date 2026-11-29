@@ -3,6 +3,7 @@
 *@
 @{
 }
+@using System.Globalization;
 @model List<HorarioVeterinario>
 
 <div class="mx-auto" style="width:40%">
@@ -27,7 +28,7 @@
             @foreach (HorarioVeterinario horario in Model)
             {
                 <tr>
-                    <td>@horario.DiaSemana</td>
+                    <td>@CultureInfo.GetCultureInfo("es-CO").DateTimeFormat.GetDayName(horario.DiaSemana)</td>
                     <td>@horario.HoraInicio.ToString("HH:mm")</td>
                     <td>@horario.HoraFin.ToString("HH:mm")</td>
                     <td>

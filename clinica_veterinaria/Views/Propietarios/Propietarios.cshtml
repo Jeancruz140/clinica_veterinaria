@@ -7,7 +7,7 @@
 
 <h1>@(Model.IdPropietario == 0 ? "Nuevo propietario" : "Editar propietario")</h1>
 <div class="mx-auto" style="width: 40%">
-    <form asp-action="Formulario" method="post">
+    <form asp-action="Propietarios" method="post">
         <input type="hidden" name="id" value="@Model.IdPropietario" />
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 

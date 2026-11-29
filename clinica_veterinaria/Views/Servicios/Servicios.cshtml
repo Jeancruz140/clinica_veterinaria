@@ -32,14 +32,14 @@
 
         <div class="mb-3">
             <label asp-for="Costo" class="form-label"></label>
-            <input asp-for="Costo" type="text" inputmode="decimal"
+            <input asp-for="Costo" asp-format="{0:0.##}" type="text" inputmode="decimal"
                    class="form-control" required />
             <span asp-validation-for="Costo" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
             <label asp-for="DuracionHoras" class="form-label">Duración en horas</label>
-            <input asp-for="DuracionHoras" type="number" min="1" max="3"
+            <input asp-for="DuracionHoras" type="tel" min="1" max="3"
                    class="form-control" required />
             <span asp-validation-for="DuracionHoras" class="text-danger"></span>
         </div>

@@ -6,7 +6,7 @@ namespace clinica_veterinaria.Models
 {
     public class GenerarPdf : IGenerarPdf
     {
-        public byte[] GenerarInformeCitas(List<Cita> citas)
+        public byte[] GenerarInformeCitas(List<Cita> citas, List<Mascota> mascotas, List<Veterinario> veterinarios)
         {
             using (MemoryStream flujo = new MemoryStream())
             {
@@ -21,18 +21,22 @@ namespace clinica_veterinaria.Models
                     .UseAllAvailableWidth();
 
                 tabla.AddHeaderCell("Cita");
-                tabla.AddHeaderCell("Inicio");
+                tabla.AddHeaderCell("Mascota");
+                tabla.AddHeaderCell("Fecha y hora");
                 tabla.AddHeaderCell("Estado");
                 tabla.AddHeaderCell("Servicio");
                 tabla.AddHeaderCell("Veterinario");
 
                 foreach (Cita cita in citas)
                 {
+                    Mascota? mascota = mascotas.FirstOrDefault(m => m.IdMascota == cita.IdMascota);
+                    Veterinario? veterinario = veterinarios.FirstOrDefault(v => v.IdVeterinario == cita.IdVeterinario);
                     tabla.AddCell(cita.IdCita.ToString());
+                    tabla.AddCell(mascota?.Nombre ?? "Desconocida");
                     tabla.AddCell(cita.FechaInicio.ToString("dd/MM/yyyy HH:mm"));
                     tabla.AddCell(cita.Estado.ToString());
                     tabla.AddCell(cita.IdServicio.ToString());
-                    tabla.AddCell(cita.IdVeterinario.ToString());
+                    tabla.AddCell(veterinario?.Nombre ?? "Desconocido");
                 }
 
                 documento.Add(tabla);
