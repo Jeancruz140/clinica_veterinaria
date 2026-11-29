@@ -25,7 +25,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new Medicamento());
             }
 
-            Medicamento medicamento = gestionar.ConsultarId(id);
+            Medicamento? medicamento = gestionar.ConsultarId(id);
 
             if (medicamento is null)
             {

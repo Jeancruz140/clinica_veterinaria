@@ -42,7 +42,7 @@ namespace clinica_veterinaria.Models
 
         public void CambiarEstado(int id)
         {
-            Propietario propietario = ConsultarId(id);
+            Propietario? propietario = ConsultarId(id);
             if (propietario is null)
             {
                 throw new Exception("El propietario no existe.");

@@ -154,7 +154,7 @@ namespace clinica_veterinaria.Controllers
             {
                 return RedirectToAction(nameof(Detalle), new { id });
             }
-            ModeloAtencion modelo = new ModeloAtencion
+            DatosAtencion modelo = new DatosAtencion
             {
                 IdCita = cita.IdCita,
                 ServiciosSeleccionados = new List<int> { cita.IdServicio }
@@ -165,7 +165,7 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
-        public IActionResult Atender(ModeloAtencion modelo)
+        public IActionResult Atender(DatosAtencion modelo)
         {
             if (ModelState.IsValid)
             {
@@ -188,7 +188,7 @@ namespace clinica_veterinaria.Controllers
             return MostrarAtencion(cita, modelo);
         }
 
-        private IActionResult MostrarAtencion(Cita cita, ModeloAtencion modelo)
+        private IActionResult MostrarAtencion(Cita cita, DatosAtencion modelo)
         {
             ViewData["Atencion"] = modelo;
             ViewBag.ServiciosAtencion = consultar.ConsultarServicios()

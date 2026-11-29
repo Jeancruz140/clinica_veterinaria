@@ -69,7 +69,7 @@ namespace clinica_veterinaria.Models
             contexto.SaveChanges();
         }
 
-        public HistoriaClinica ConsultarHistoriaClinica(Mascota mascota)
+        public HistoriaClinica ConsultaHistoriaClinica(Mascota mascota)
         {
             List<Cita> citasMascota = contexto.Citas.
                 Where(c => c.IdMascota == mascota.IdMascota && c.Estado == EstadoCita.Atendida)

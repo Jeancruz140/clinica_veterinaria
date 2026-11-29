@@ -26,7 +26,8 @@ builder.Services.AddScoped<IOperacionesCitas, OperacionesCitas>();
 builder.Services.AddScoped<IOperacionesAtencion, OperacionesAtencion>();
 builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
 builder.Services.AddScoped<IConsultarHistoria, GestionarMascotas>();
-
+builder.Services.AddScoped<IGestionarInformes, GestionarInformes>();
+builder.Services.AddScoped<IGenerarPdf, GenerarPdf>();
 
 
 var app = builder.Build();

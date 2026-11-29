@@ -2,7 +2,7 @@
 
 namespace clinica_veterinaria.Models
 {
-    public class ModeloAtencion
+    public class DatosAtencion
     {
         public int IdCita { get; set; }
         public string Observaciones { get; set; } = "";

@@ -32,7 +32,7 @@ namespace clinica_veterinaria.Models
 
         public void Actualizar(Servicio servicio)
         {
-            Servicio existente = ConsultarId(servicio.IdServicio);
+            Servicio? existente = ConsultarId(servicio.IdServicio);
             if (existente is null)
             {
                 throw new Exception("El servicio no existe.");

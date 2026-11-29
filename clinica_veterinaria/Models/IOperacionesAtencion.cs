@@ -2,6 +2,6 @@
 {
     public interface IOperacionesAtencion
     {
-        void Atender(ModeloAtencion modelo);
+        void Atender(DatosAtencion modelo);
 }
     }

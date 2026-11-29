@@ -37,7 +37,7 @@ namespace clinica_veterinaria.Controllers
                 return View(new Propietario());
             }
 
-            Propietario propietario = gestionar.ConsultarId(id);
+            Propietario? propietario = gestionar.ConsultarId(id);
             if (propietario is null)
             {
                 return NotFound();

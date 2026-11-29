@@ -19,11 +19,10 @@ namespace clinica_veterinaria.Models
             using var transaccion = contexto.Database.BeginTransaction(IsolationLevel.Serializable);
 
             Cita nuevaCita = new Cita();
-
-            nuevaCita.IdMascota = cita.IdMascota,
-                nuevaCita.IdVeterinario = cita.IdVeterinario,
-                nuevaCita.IdServicio = cita.IdServicio,
-                nuevaCita.FechaInicio = cita.FechaInicio
+            nuevaCita.IdMascota = cita.IdMascota;
+            nuevaCita.IdVeterinario = cita.IdVeterinario;
+            nuevaCita.IdServicio = cita.IdServicio;
+            nuevaCita.FechaInicio = cita.FechaInicio;
             
 
             nuevaCita.FechaFin = ValidarDisponibilidad(
@@ -80,7 +79,7 @@ namespace clinica_veterinaria.Models
 
         private Cita ObtenerPendiente(int id)
         {
-            Cita cita = contexto.Citas.Find(id);
+            Cita? cita = contexto.Citas.Find(id);
 
             if (cita is null || cita.Estado != EstadoCita.Pendiente)
             {
@@ -121,8 +120,8 @@ namespace clinica_veterinaria.Models
 
             DateTime fin = inicio.AddHours(servicio.DuracionHoras);
             DayOfWeek dia = inicio.DayOfWeek;
-            DateTime horaInicio = TimeOnly.FromDateTime(inicio);
-            DateTime horaFin = TimeOnly.FromDateTime(fin);
+            TimeOnly horaInicio = TimeOnly.FromDateTime(inicio);
+            TimeOnly horaFin = TimeOnly.FromDateTime(fin);
 
             if (inicio.Date != fin.Date || !contexto.HorariosVeterinarios.Any(h =>
                 h.VeterinarioId == idVeterinario && h.Activo && h.DiaSemana == dia &&

@@ -2,6 +2,234 @@
     ViewData["Title"] = "Clinica Veterinaria";
 }
 
+@using clinica_veterinaria.Models.enums
+@model DatosInforme
+
 <div class="text-center">
     <h1 class="display-4">Bienvenido al portal de gestiòn de clinicas veterinarias</h1>
 </div>
+<div class="mx-auto" style="width:50%">
+    <h1>Informe de citas</h1>
+
+    <form asp-controller="Home" asp-action="Index" method="get" class="mb-3">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="FechaInicial" class="form-label">Fecha inicial</label>
+            <input asp-for="FechaInicial" type="date" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FechaFinal" class="form-label">Fecha final</label>
+            <input asp-for="FechaFinal" type="date" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Estado" class="form-label">Estado</label>
+            <select asp-for="Estado"
+                    asp-items="Html.GetEnumSelectList<EstadoCita>()"
+                    class="form-select">
+                <option value="">Todos</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdServicio" class="form-label">ID del servicio</label>
+            <input asp-for="IdServicio" type="number" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
+            <input asp-for="IdVeterinario" type="number" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Consultar</button>
+        <button type="submit"
+                asp-controller="Home"
+                asp-action="DescargarPdf"
+                class="btn btn-outline-primary">
+            Descargar PDF
+        </button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Limpiar</a>
+    </form>
+
+    @if (ViewData.ModelState.IsValid)
+    {
+        <p>Citas encontradas <strong>@Model.Citas.Count</strong></p>
+
+        @if (Model.Citas.Count == 0)
+        {
+            <p>No hay citas para los filtros seleccionados.</p>
+        }
+        else
+        {
+            int pendientes = 0;
+            int atendidas = 0;
+            int canceladas = 0;
+
+            foreach (Cita cita in Model.Citas)
+            {
+                if (cita.Estado == EstadoCita.Pendiente)
+                {
+                    pendientes++;
+                }
+                else if (cita.Estado == EstadoCita.Atendida)
+                {
+                    atendidas++;
+                }
+                else if (cita.Estado == EstadoCita.Cancelada)
+                {
+                    canceladas++;
+                }
+            }
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Cita</th>
+                        <th>Inicio</th>
+                        <th>Estado</th>
+                        <th>Servicio</th>
+                        <th>Veterinario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (Cita cita in Model.Citas)
+                    {
+                        <tr>
+                            <td>@cita.IdCita</td>
+                            <td>@cita.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@cita.Estado</td>
+                            <td>@cita.IdServicio</td>
+                            <td>@cita.IdVeterinario</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <h2 class="mt-4">Citas por estado</h2>
+            <canvas id="graficaCitas"
+                    data-pendientes="@pendientes"
+                    data-atendidas="@atendidas"
+                    data-canceladas="@canceladas"></canvas>
+        }
+
+        <h2 class="mt-4">Servicios prestados</h2>
+        <p>Este informe usa únicamente el rango de fechas y toma la fecha de la atención.</p>
+
+        @if (Model.ServiciosPrestados.Count == 0)
+        {
+            <p>No hay servicios prestados para el rango seleccionado.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Cantidad</th>
+                        <th>Total (COP)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DatosServicioPrestado servicio in Model.ServiciosPrestados)
+                    {
+                        <tr>
+                            <td>@servicio.NombreServicio</td>
+                            <td>@servicio.Cantidad</td>
+                            <td>@servicio.Total.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h2 class="mt-4">Veterinarios con mayor demanda</h2>
+
+        @if (Model.DemandaVeterinarios.Count == 0)
+        {
+            <p>No hay citas para los filtros seleccionados.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Veterinario</th>
+                        <th>Citas asignadas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DatosDemandaVeterinario veterinario in Model.DemandaVeterinarios)
+                    {
+                        <tr>
+                            <td>@veterinario.NombreVeterinario</td>
+                            <td>@veterinario.CantidadCitas</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        <h2 class="mt-4">Horarios de mayor demanda</h2>
+
+        @if (Model.DemandaHorarios.Count == 0)
+        {
+            <p>No hay citas para los filtros seleccionados.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Franja horaria</th>
+                        <th>Cantidad de citas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DatosDemandaHorario horario in Model.DemandaHorarios)
+                    {
+                        int horaFin = (horario.HoraInicio + 1) % 24;
+
+                        <tr>
+                            <td>@(horario.HoraInicio.ToString("00")):00 – @(horaFin.ToString("00")):00</td>
+                            <td>@horario.CantidadCitas</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const grafica = document.getElementById("graficaCitas");
+
+        if (grafica) {
+            new Chart(grafica, {
+                type: "bar",
+                data: {
+                    labels: ["Pendientes", "Atendidas", "Canceladas"],
+                    datasets: [{
+                        label: "Cantidad de citas",
+                        data: [
+                            Number(grafica.dataset.pendientes),
+                            Number(grafica.dataset.atendidas),
+                            Number(grafica.dataset.canceladas)
+                        ],
+                        backgroundColor: ["#ffc107", "#198754", "#dc3545"]
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

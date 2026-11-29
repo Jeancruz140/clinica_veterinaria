@@ -15,7 +15,7 @@ namespace clinica_veterinaria.Models
             this.contexto = contexto;
         }
 
-        public void Atender(ModeloAtencion modelo)
+        public void Atender(DatosAtencion modelo)
         {
             using var transaccion = contexto.Database.BeginTransaction(IsolationLevel.Serializable);
 
@@ -44,7 +44,7 @@ namespace clinica_veterinaria.Models
             transaccion.Commit();
         }
 
-        private Atencion RegistrarAtencion(int IdCita, ModeloAtencion modelo)
+        private Atencion RegistrarAtencion(int IdCita, DatosAtencion modelo)
         {
             if (string.IsNullOrWhiteSpace(modelo.Observaciones) ||
                 string.IsNullOrWhiteSpace(modelo.Diagnostico)
@@ -65,7 +65,7 @@ namespace clinica_veterinaria.Models
             return atencion;
         }
 
-        private void RegistrarServicios(int idAtencion, ModeloAtencion modelo)
+        private void RegistrarServicios(int idAtencion, DatosAtencion modelo)
         {
             // selecciona el servicio para atender
             List<int> idsServicios = modelo.ServiciosSeleccionados.ToList();
@@ -89,7 +89,7 @@ namespace clinica_veterinaria.Models
             }
         }
 
-        private void RegistrarReceta(int idAtencion, ModeloAtencion modelo)
+        private void RegistrarReceta(int idAtencion, DatosAtencion modelo)
         {
             if (!modelo.IdMedicamento.HasValue ||
                 string.IsNullOrWhiteSpace(modelo.Dosis) ||
@@ -117,7 +117,7 @@ namespace clinica_veterinaria.Models
             });
         }
 
-        private void RegistrarRemision(int idAtencion, ModeloAtencion modelo)
+        private void RegistrarRemision(int idAtencion, DatosAtencion modelo)
         {
             if (string.IsNullOrWhiteSpace(modelo.ClinicaDestino) ||
                 string.IsNullOrWhiteSpace(modelo.MotivoRemision)

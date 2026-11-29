@@ -114,8 +114,8 @@ namespace clinica_veterinaria.Models
 
             foreach (Cita cita in citas)
             {
-                DateTime inicio = TimeOnly.FromDateTime(cita.FechaInicio);
-                DateTime fin = TimeOnly.FromDateTime(cita.FechaFin);
+                TimeOnly inicio = TimeOnly.FromDateTime(cita.FechaInicio);
+                TimeOnly fin = TimeOnly.FromDateTime(cita.FechaFin);
 
                 if (cita.FechaInicio.DayOfWeek != actual.DiaSemana ||
                     inicio < actual.HoraInicio || fin > actual.HoraFin)
