@@ -1,8 +1,11 @@
 ﻿using clinica_veterinaria.Models;
+using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace clinica_veterinaria.Controllers
 {
+    [Authorize(Roles = nameof(RolUsuario.Gerente))]
     public class VeterinariosController : Controller
     {
         private readonly IGestionar<Veterinario> gestionar;

@@ -597,9 +597,18 @@ namespace clinica_veterinaria.Migrations
                     b.Property<DateTime?>("FechaModificacion")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int?>("IdPropietario")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdVeterinario")
+                        .HasColumnType("int");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<int>("Rol")
+                        .HasColumnType("int");
 
                     b.Property<string>("Telefono")
                         .HasMaxLength(10)
@@ -614,6 +623,12 @@ namespace clinica_veterinaria.Migrations
                     b.HasKey("IdUsuario");
 
                     b.HasIndex("Correo")
+                        .IsUnique();
+
+                    b.HasIndex("IdPropietario")
+                        .IsUnique();
+
+                    b.HasIndex("IdVeterinario")
                         .IsUnique();
 
                     b.HasIndex("UsuarioCreacionId");
@@ -906,6 +921,16 @@ namespace clinica_veterinaria.Migrations
 
             modelBuilder.Entity("clinica_veterinaria.Models.Usuario", b =>
                 {
+                    b.HasOne("clinica_veterinaria.Models.Propietario", null)
+                        .WithOne()
+                        .HasForeignKey("clinica_veterinaria.Models.Usuario", "IdPropietario")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("clinica_veterinaria.Models.Veterinario", null)
+                        .WithOne()
+                        .HasForeignKey("clinica_veterinaria.Models.Usuario", "IdVeterinario")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("clinica_veterinaria.Models.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioCreacionId")

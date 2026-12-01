@@ -1,5 +1,7 @@
 using clinica_veterinaria.Data;
 using clinica_veterinaria.Models;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,8 +14,18 @@ builder.Services.AddDbContext<ClinicaVeterinariaContext>(options =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+// Configuración de la autenticación mediante cookies.
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme
+).AddCookie(opciones =>
+{
+    opciones.LoginPath = "/Acceso/Index";
+    opciones.AccessDeniedPath = "/Acceso/AccesoDenegado";
+    opciones.ExpireTimeSpan = TimeSpan.FromHours(1);
+});
+builder.Services.AddAuthorization();
 
-
+builder.Services.AddScoped<PasswordHasher<Usuario>>();
 builder.Services.AddScoped<IGestionar<Propietario>, GestionarPropietarios>();
 builder.Services.AddScoped<IConsultar<Propietario>, GestionarPropietarios>();
 builder.Services.AddScoped<IGestionar<Mascota>, GestionarMascotas>();
@@ -45,6 +57,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

@@ -1,10 +1,13 @@
 ﻿using clinica_veterinaria.Models;
+using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 
 namespace clinica_veterinaria.Controllers
 {
+    [Authorize(Roles = nameof(RolUsuario.Gerente))]
     public class PropietariosController : Controller
     {
         private readonly IGestionar<Propietario> gestionar;

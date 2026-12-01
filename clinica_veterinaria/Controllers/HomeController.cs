@@ -1,9 +1,13 @@
 using clinica_veterinaria.Models;
+using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace clinica_veterinaria.Controllers
 {
+ 
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly IGestionarInformes gestionarInformes;
@@ -27,6 +31,21 @@ namespace clinica_veterinaria.Controllers
         [HttpGet]
         public IActionResult Index(DatosInforme informe)
         {
+            if (User.IsInRole(nameof(RolUsuario.Administrador)))
+            {
+                return RedirectToAction("Crear", "Usuarios");
+            }
+
+            if (User.IsInRole(nameof(RolUsuario.Veterinario)) ||
+                User.IsInRole(nameof(RolUsuario.Propietario)))
+            {
+                return RedirectToAction("Index", "Citas");
+            }
+
+            if (!User.IsInRole(nameof(RolUsuario.Gerente)))
+            {
+                return Forbid();
+            }
             if (informe.FechaInicial.HasValue &&
                 informe.FechaFinal.HasValue &&
                 informe.FechaInicial.Value > informe.FechaFinal.Value)
@@ -46,6 +65,7 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = nameof(RolUsuario.Gerente))]
         public IActionResult DescargarPdf(DatosInforme informe)
         {
             if (!ModelState.IsValid ||

@@ -84,6 +84,11 @@ namespace clinica_veterinaria.Data
             var remisiones = ConfigurarEntidad<Remision>(modelBuilder, x => x.IdRemision);
             remisiones.HasOne<Atencion>().WithMany()
                 .HasForeignKey(x => x.IdAtencion).OnDelete(DeleteBehavior.Restrict);
+
+            usuario.HasOne<Propietario>().WithOne()
+                .HasForeignKey<Usuario>(x => x.IdPropietario).OnDelete(DeleteBehavior.Restrict);
+            usuario.HasOne<Veterinario>().WithOne()
+                .HasForeignKey<Usuario>(x => x.IdVeterinario).OnDelete(DeleteBehavior.Restrict);
         }
 
 

@@ -1,32 +1,39 @@
 ﻿using clinica_veterinaria.Models;
+using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace clinica_veterinaria.Controllers
 {
+    [Authorize(Roles = nameof(RolUsuario.Gerente) + "," + nameof(RolUsuario.Veterinario) + "," + nameof(RolUsuario.Propietario))]
     public class MascotasController : Controller
     {
         private readonly IGestionar<Mascota> gestionar;
         private readonly IConsultar<Propietario> propietarios;
         private readonly IConsultarHistoria historiaClinica;
+        private readonly IGestionarCitas citas;
 
         public MascotasController(
             IGestionar<Mascota> gestionar, 
             IConsultar<Propietario> propietarios,
-            IConsultarHistoria historia
+            IConsultarHistoria historia, 
+            IGestionarCitas citas
             )
         {
             this.gestionar = gestionar;
             this.propietarios = propietarios;
             this.historiaClinica = historia;
+            this.citas = citas;
         }
 
         public IActionResult Index()
         {
-            return View(gestionar.ConsultarTodos());
+            return View(ConsultarMascotasVisibles());
         }
 
         [HttpGet]
+        [Authorize(Roles = nameof(RolUsuario.Gerente))]
         public IActionResult Mascotas(int id = 0)
         {
             if (id == 0)
@@ -47,6 +54,7 @@ namespace clinica_veterinaria.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = nameof(RolUsuario.Gerente))]
         public IActionResult Mascotas(int id, [Bind("IdPropietario,Nombre,Especie,Raza,FechaNacimiento")] Mascota mascota)
         {
             mascota.IdMascota = id;
@@ -108,6 +116,8 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = nameof(RolUsuario.Gerente))]
+        [ValidateAntiForgeryToken]
         public IActionResult CambiarEstado(int id)
         {
             try
@@ -133,14 +143,46 @@ namespace clinica_veterinaria.Controllers
         [HttpGet]
         public IActionResult HistoriaClinica(int id)
         {
-            Mascota? mascota = gestionar.ConsultarId(id);
+            List<Mascota> mascotas = ConsultarMascotasVisibles();
+            Mascota? mascota = mascotas.Find(m => m.IdMascota == id);
             if (mascota is null)
             {
                 return NotFound();
             }
             ViewBag.HistoriaClinica = historiaClinica.ConsultaHistoriaClinica(mascota);
-            return View(nameof(Index), gestionar.ConsultarTodos());
+            return View(nameof(Index), mascotas);
         }
+
+        private List<Mascota> ConsultarMascotasVisibles()
+        {
+            List<Mascota> mascotas = gestionar.ConsultarTodos();
+
+            if (User.IsInRole(nameof(RolUsuario.Gerente)))
+            {
+                return mascotas;
+            }
+            if (User.IsInRole(nameof(RolUsuario.Propietario)))
+            {
+                string? idPropietario = User.FindFirst("IdPropietario")?.Value;
+
+                return mascotas.Where(m => m.IdPropietario.ToString() == idPropietario)
+                    .ToList();
+            }
+            if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+            {
+                string? idVeterinario = User.FindFirst("IdVeterinario")?.Value;
+
+                List<int> idsMascotas = citas.ConsultarTodos()
+                    .Where(c => c.IdVeterinario.ToString() == idVeterinario)
+                    .Select(c => c.IdMascota)
+                    .ToList();
+
+                return mascotas.Where(m => idsMascotas.Contains(m.IdMascota)).ToList();
+            }
+
+            return new List<Mascota>();
+        }
+
         private void CargarPropietarios(int idPropietarioActual)
         {
             ViewBag.Propietarios = propietarios.ConsultarTodos()

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using clinica_veterinaria.Models.enums
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -20,27 +21,77 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Propietarios" asp-action="Index">Propietarios</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Mascotas" asp-action="Index">Mascotas</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Veterinarios" asp-action="Index">Veterinarios</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Servicios" asp-action="Index">Servicios</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Medicamentos" asp-action="Index">Medicamentos</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Citas" asp-action="Index">Citas</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            bool esAdministrador = User.IsInRole(nameof(RolUsuario.Administrador));
+                            bool esGerente = User.IsInRole(nameof(RolUsuario.Gerente));
+                            bool esVeterinario = User.IsInRole(nameof(RolUsuario.Veterinario));
+                            bool esPropietario = User.IsInRole(nameof(RolUsuario.Propietario));
+
+                            @if (esAdministrador)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Crear">Crear usuario</a>
+                                </li>
+                            }
+
+                            @if (esGerente)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Informes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Propietarios" asp-action="Index">Propietarios</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Veterinarios" asp-action="Index">Veterinarios</a>
+                                </li>
+                            }
+
+                            @if (esGerente || esVeterinario)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Servicios" asp-action="Index">Servicios</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Medicamentos" asp-action="Index">Medicamentos</a>
+                                </li>
+                            }
+                            @if (esVeterinario)
+                            {
+                                string? idVeterinario = User.FindFirst("IdVeterinario")?.Value;
+
+                                if (!string.IsNullOrEmpty(idVeterinario))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-dark" asp-controller="Horarios" asp-action="Index"
+                                           asp-route-veterinarioId="@idVeterinario">Mi horario</a>
+                                    </li>
+                                }
+                            }
+
+                            @if (esGerente || esVeterinario || esPropietario)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Mascotas" asp-action="Index">Mascotas</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Citas" asp-action="Index">Citas</a>
+                                </li>
+                            }
+
+                            <li class="nav-item ms-sm-auto">
+                                <form asp-controller="Acceso" asp-action="Salir" method="post">
+                                    <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Acceso" asp-action="Index">Iniciar sesión</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

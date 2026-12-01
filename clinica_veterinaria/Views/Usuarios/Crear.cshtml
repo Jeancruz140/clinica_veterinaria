@@ -1,0 +1,78 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@using clinica_veterinaria.Models.enums
+@model Usuario
+
+@{
+    ViewData["Title"] = "Crear usuario";
+}
+
+<div class="mx-auto" style="width:50%">
+    <h1>Crear usuario</h1>
+
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="alert alert-success">@mensaje</div>
+    }
+
+    <form asp-controller="Usuarios" asp-action="Crear" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Nombre" class="form-label"></label>
+            <input asp-for="Nombre" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Apellido" class="form-label"></label>
+            <input asp-for="Apellido" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Correo" class="form-label"></label>
+            <input asp-for="Correo" type="email" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Telefono" class="form-label">Teléfono</label>
+            <input asp-for="Telefono" type="tel" maxlength="10" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label for="Contraseña" class="form-label">Contraseña</label>
+            <input id="Contraseña" name="Contraseña" type="password"
+                   autocomplete="new-password" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Rol" class="form-label"></label>
+            <select asp-for="Rol" class="form-select" required>
+                <option value="">Selecciona un rol</option>
+                <option value="@((int)RolUsuario.Administrador)">Administrador de plataforma</option>
+                <option value="@((int)RolUsuario.Gerente)">Gerente</option>
+                <option value="@((int)RolUsuario.Veterinario)">Veterinario</option>
+                <option value="@((int)RolUsuario.Propietario)">Propietario</option>
+            </select>
+        </div>
+
+        <p class="form-text">
+            Para Veterinario o Propietario, escribe el ID del registro activo correspondiente.
+            Para Administrador o Gerente, deja ambos IDs vacíos.
+        </p>
+
+        <div class="mb-3">
+            <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
+            <input asp-for="IdVeterinario" type="number" min="1" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="IdPropietario" class="form-label">ID del propietario</label>
+            <input asp-for="IdPropietario" type="number" min="1" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Crear usuario</button>
+    </form>
+</div>

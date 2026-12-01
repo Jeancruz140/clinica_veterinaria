@@ -117,8 +117,11 @@
         {
             <a asp-action="Citas" asp-route-id="@Model.IdCita"
                class="btn btn-primary">Reprogramar</a>
-            <a asp-action="Atender" asp-route-id="@Model.IdCita"
-               class="btn btn-success">Atender</a>
+            @if (User.IsInRole("Veterinario"))
+            {
+                <a asp-action="Atender" asp-route-id="@Model.IdCita"
+                   class="btn btn-success">Atender</a>
+            }
 
             <details class="my-3">
                 <summary>Cancelar cita</summary>

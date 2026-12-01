@@ -1,9 +1,12 @@
 ﻿using clinica_veterinaria.Models;
+using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace clinica_veterinaria.Controllers
 {
+    [Authorize(Roles = nameof(RolUsuario.Gerente) + "," + nameof(RolUsuario.Veterinario))]
     public class HorariosController: Controller
     {
         private readonly IGestionar<HorarioVeterinario> gestionar;
@@ -51,11 +54,21 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Horarios(
             int id,
             [Bind("VeterinarioId,DiaSemana,HoraInicio,HoraFin")] HorarioVeterinario horario)
         {
             horario.IdHorarioVeterinario = id;
+            if (id != 0)
+            {
+                HorarioVeterinario? existente = gestionar.ConsultarId(id);
+
+                if (existente is null || existente.VeterinarioId != horario.VeterinarioId)
+                {
+                    return NotFound();
+                }
+            }
 
             if (!CargarVeterinario(horario.VeterinarioId))
             {
@@ -93,6 +106,7 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CambiarEstado(int id)
         {
             HorarioVeterinario? horario = gestionar.ConsultarId(id);
@@ -116,6 +130,15 @@ namespace clinica_veterinaria.Controllers
 
         private bool CargarVeterinario(int id)
         {
+            if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+            {
+                string? idVeterinario = User.FindFirst("IdVeterinario")?.Value;
+
+                if (id.ToString() != idVeterinario)
+                {
+                    return false;
+                }
+            }
             Veterinario? veterinario = veterinarios.ConsultarId(id);
 
             if (veterinario is null)

@@ -1,11 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
-using clinica_veterinaria.Models;
+﻿using clinica_veterinaria.Models;
 using clinica_veterinaria.Models.enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace clinica_veterinaria.Controllers
 {
+    [Authorize(Roles = (nameof(RolUsuario.Gerente) + "," + nameof(RolUsuario.Veterinario) + "," + nameof(RolUsuario.Propietario)))]
     public class CitasController : Controller
     {
         private readonly IGestionarCitas consultar;
@@ -21,13 +22,29 @@ namespace clinica_veterinaria.Controllers
 
         public IActionResult Index()
         {
-            ViewBag.Mascotas = consultar.ConsultarMascotas()
-                .ToDictionary(m => m.IdMascota, m => m.Nombre);
+            List<Cita> citas = consultar.ConsultarTodos();
+            List<Mascota> mascotas = consultar.ConsultarMascotas();
+
+            if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+            {
+                string? idVeterinario = User.FindFirst("IdVeterinario")?.Value;
+                citas = citas.Where(c => c.IdVeterinario.ToString() == idVeterinario).ToList();
+            }
+            else if (User.IsInRole(nameof(RolUsuario.Propietario)))
+            {
+                mascotas = mascotas.Where(PuedeConsultarMascota).ToList();
+
+                List<int> idsMascotas = mascotas.Select(m => m.IdMascota).ToList();
+                citas = citas.Where(c => idsMascotas.Contains(c.IdMascota)).ToList();
+            }
+
+            ViewBag.Mascotas = mascotas.ToDictionary(m => m.IdMascota, m => m.Nombre);
             ViewBag.Veterinarios = consultar.ConsultarVeterinarios()
                 .ToDictionary(v => v.IdVeterinario, v => v.Nombre + " " + v.Apellido);
             ViewBag.Servicios = consultar.ConsultarServicios()
                 .ToDictionary(s => s.IdServicio, s => s.Nombre);
-            return View(consultar.ConsultarTodos());
+
+            return View(citas);
         }
 
         [HttpGet]
@@ -35,12 +52,16 @@ namespace clinica_veterinaria.Controllers
         {
             if (id == 0)
             {
+                if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+                {
+                    return Forbid();
+                }
                 Cita nueva = new Cita();
                 CargarOpciones(nueva);
                 return View(nueva);
             }
             Cita? cita = consultar.ConsultarId(id);
-            if (cita is null)
+            if (cita is null || !PuedeAccederCita(cita))
             {
                 return NotFound();
             }
@@ -56,10 +77,24 @@ namespace clinica_veterinaria.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Citas([Bind("IdCita,IdMascota,IdVeterinario,IdServicio,FechaInicio")] Cita cita, string? observacion)
         {
+            if (cita.IdCita == 0 && User.IsInRole(nameof(RolUsuario.Veterinario)))
+            {
+                return Forbid();
+            }
+            if (cita.IdCita == 0 && User.IsInRole(nameof(RolUsuario.Propietario)))
+            {
+                Mascota? mascota = consultar.ConsultarMascotas()
+                    .Find(m => m.IdMascota == cita.IdMascota);
+
+                if (mascota is null || !PuedeConsultarMascota(mascota))
+                {
+                    return NotFound();
+                }
+            }
             if (cita.IdCita != 0)
             {
                 Cita? existente = consultar.ConsultarId(cita.IdCita);
-                if (existente is null)
+                if (existente is null || !PuedeAccederCita(existente))
                 {
                     return NotFound();
                 }
@@ -69,6 +104,11 @@ namespace clinica_veterinaria.Controllers
                 }
                 cita.IdMascota = existente.IdMascota;
                 cita.IdServicio = existente.IdServicio;
+                if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+                {
+                    cita.IdVeterinario = existente.IdVeterinario;
+                    ModelState.Remove(nameof(Cita.IdVeterinario));
+                }
             }
 
             if (cita.IdMascota <= 0)
@@ -114,7 +154,7 @@ namespace clinica_veterinaria.Controllers
         public IActionResult Detalle(int id)
         {
             Cita? cita = consultar.ConsultarId(id);
-            if (cita is null)
+            if (cita is null || !PuedeAccederCita(cita))
             {
                 return NotFound();
             }
@@ -124,8 +164,14 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Cancelar(int id,string? observacion)
         {
+            Cita? cita = consultar.ConsultarId(id);
+            if (cita is null || !PuedeAccederCita(cita))
+            {
+                return NotFound();
+            }
             if (ModelState.IsValid)
             {
                 try
@@ -143,10 +189,11 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = nameof(RolUsuario.Veterinario))]
         public IActionResult Atender(int id)
         {
             Cita? cita = consultar.ConsultarId(id);
-            if (cita is null)
+            if (cita is null || !PuedeAccederCita(cita))
             {
                 return NotFound();
             }
@@ -165,8 +212,16 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = nameof(RolUsuario.Veterinario))]
+        [ValidateAntiForgeryToken]
         public IActionResult Atender(DatosAtencion modelo)
         {
+            Cita? cita = consultar.ConsultarId(modelo.IdCita);
+            if (cita is null || !PuedeAccederCita(cita))
+            {
+                return NotFound();
+            }
+
             if (ModelState.IsValid)
             {
                 try
@@ -178,12 +233,6 @@ namespace clinica_veterinaria.Controllers
                 {
                     ModelState.AddModelError("", e.Message);
                 }
-            }
-
-            Cita? cita = consultar.ConsultarId(modelo.IdCita);
-            if (cita is null)
-            {
-                return NotFound();
             }
             return MostrarAtencion(cita, modelo);
         }
@@ -201,6 +250,10 @@ namespace clinica_veterinaria.Controllers
         private void CargarOpciones(Cita cita)
         {
             List<Mascota> mascotas = consultar.ConsultarMascotas();
+            if (User.IsInRole(nameof(RolUsuario.Propietario)))
+            {
+                mascotas = mascotas.Where(PuedeConsultarMascota).ToList();
+            }
             List<Veterinario> veterinarios = consultar.ConsultarVeterinarios();
             List<Servicio> servicios = consultar.ConsultarServicios();
 
@@ -225,6 +278,30 @@ namespace clinica_veterinaria.Controllers
                 .ToList();
             ViewBag.NombresVeterinarios = veterinariosActivos
                 .ToDictionary(v => v.IdVeterinario, v => v.Nombre + " " + v.Apellido);
+        }
+
+        private bool PuedeConsultarMascota(Mascota mascota)
+        {
+            string? idPropietario = User.FindFirst("IdPropietario")?.Value;
+            return mascota.IdPropietario.ToString() == idPropietario;
+        }
+
+        private bool PuedeAccederCita(Cita cita)
+        {
+            if (User.IsInRole(nameof(RolUsuario.Gerente)))
+            {
+                return true;
+            }
+            if (User.IsInRole(nameof(RolUsuario.Veterinario)))
+            {
+                string? idVeterinario = User.FindFirst("IdVeterinario")?.Value;
+                return cita.IdVeterinario.ToString() == idVeterinario;
+            }
+            Mascota? mascota = consultar.ConsultarMascotas()
+                .Find(m => m.IdMascota == cita.IdMascota);
+            return User.IsInRole(nameof(RolUsuario.Propietario))
+                && mascota != null
+                && PuedeConsultarMascota(mascota);
         }
     }
 }
