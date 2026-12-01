@@ -101,8 +101,8 @@
                                     <td>@cita.IdCita</td>
                                     <td>@cita.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
                                     <td>@cita.Estado</td>
-                                    <td>@cita.IdServicio</td>
-                                    <td>@cita.IdVeterinario</td>
+                                    <td>@Model.NombresServicios.GetValueOrDefault(cita.IdServicio, "Servicio no disponible")</td>
+                                    <td>@Model.NombresVeterinarios.GetValueOrDefault(cita.IdVeterinario, "Veterinario no disponible")</td>
                                 </tr>
                             }
                         </tbody>

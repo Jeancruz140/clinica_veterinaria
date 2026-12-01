@@ -10,6 +10,8 @@ namespace clinica_veterinaria.Models
         public int? IdServicio { get; set; }
         public int? IdVeterinario { get; set; }
         public List<Cita> Citas { get; set; } = new List<Cita>();
+        public Dictionary<int, string> NombresServicios { get; set; } = new Dictionary<int, string>();
+        public Dictionary<int, string> NombresVeterinarios { get; set; } = new Dictionary<int, string>();
         public List<DatosServicioPrestado> ServiciosPrestados { get; set; } =new List<DatosServicioPrestado>();
         public List<DatosDemandaVeterinario> DemandaVeterinarios { get; set; } =new List<DatosDemandaVeterinario>();
         public List<DatosDemandaHorario> DemandaHorarios { get; set; } =new List<DatosDemandaHorario>();
