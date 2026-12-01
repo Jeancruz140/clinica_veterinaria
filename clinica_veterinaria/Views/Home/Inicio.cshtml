@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Inicio";
 }
-<h1>Bienvenido, @User.Identity?.Name</h1>
+<h2>Bienvenido, @User.Identity?.Name</h2>
 
 <form asp-controller="Home" asp-action="Salir" method="post">
     <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>

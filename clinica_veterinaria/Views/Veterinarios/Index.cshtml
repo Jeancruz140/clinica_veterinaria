@@ -1,20 +1,23 @@
 ﻿@model List<Veterinario>
 
-<div class="mx-auto" style="width:40%">
-    <h1>Veterinarios</h1>
+<div class="mx-auto shadow-lg rounded-4 p-5" style="width:100%">
+    <div class="d-flex justify-content-between">
 
-    <div asp-validation-summary="All" class="text-danger"></div>
+    <h2>Veterinarios</h2>
+
 
     <a asp-action="Veterinarios" class="btn btn-primary mb-3">Nuevo veterinario</a>
+</div>
+    <div asp-validation-summary="All" class="text-danger"></div>
 
-    <table class="table">
+    <table class="table border table-striped">
         <thead>
             <tr>
                 <th>Documento</th>
                 <th>Nombre</th>
                 <th>Teléfono</th>
                 <th>Estado</th>
-                <th>Acciones</th>
+                <th class="text-end">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -34,15 +37,15 @@
                     <td>@veterinario.Nombre @veterinario.Apellido</td>
                     <td>@veterinario.Telefono</td>
                     <td>@estado</td>
-                    <td>
+                    <td class="text-end">
                         <a asp-action="Veterinarios" asp-route-id="@veterinario.IdVeterinario"
-                           class="btn btn-outline-primary btn-sm">Editar</a>
+                           class="btn btn-primary btn-sm">Editar</a>
                         <a asp-controller="Horarios" asp-action="Index"
                            asp-route-veterinarioId="@veterinario.IdVeterinario"
-                           class="btn btn-outline-primary btn-sm">Horarios</a>
+                           class="btn btn-primary btn-sm">Horarios</a>
                         <form asp-action="CambiarEstado" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@veterinario.IdVeterinario" />
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <button type="submit" class="btn btn-danger btn-sm">
                                 @accion
                             </button>
                         </form>

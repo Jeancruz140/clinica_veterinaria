@@ -84,6 +84,11 @@ namespace clinica_veterinaria.Controllers
 
             return File(archivo, "application/pdf", nombre);
         }
+
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel { RequestId = HttpContext.TraceIdentifier });
+        }
     }
 }
 

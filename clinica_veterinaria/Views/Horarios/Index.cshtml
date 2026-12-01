@@ -6,22 +6,26 @@
 @using System.Globalization;
 @model List<HorarioVeterinario>
 
-<div class="mx-auto" style="width:40%">
-    <h1>Horarios de @ViewBag.VeterinarioNombre</h1>
+<div class="mx-auto shadow-lg rounded-4 p-5" style="width:80%">
+    <div class="d-flex justify-content-between">
+        <h2>Horarios de @ViewBag.VeterinarioNombre</h2>
+        <div>
+            <a asp-action="Horarios" asp-route-veterinarioId="@ViewBag.VeterinarioId"
+               class="btn btn-primary">Nuevo horario</a>
+            <a asp-controller="Veterinarios" asp-action="Index" class="btn btn-secondary">Volver</a>
+        </div>
+    </div>
+
 
     <div asp-validation-summary="All" class="text-danger"></div>
-
-    <a asp-action="Horarios" asp-route-veterinarioId="@ViewBag.VeterinarioId"
-       class="btn btn-primary mb-3">Nuevo horario</a>
-
-    <table class="table">
+    <table class="table border table-striped mx-auto" style="width: 90%">
         <thead>
             <tr>
                 <th>Día</th>
                 <th>Inicio</th>
                 <th>Fin</th>
                 <th>Estado</th>
-                <th>Acciones</th>
+                <th class="text-end">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -41,15 +45,15 @@
                             <span>Inactivo</span>
                         }
                     </td>
-                    <td>
+                    <td class="text-end">
                         <a asp-action="Horarios"
                            asp-route-id="@horario.IdHorarioVeterinario"
                            asp-route-veterinarioId="@horario.VeterinarioId"
-                           class="btn btn-outline-primary btn-sm">Editar</a>
+                           class="btn btn-primary btn-sm">Editar</a>
 
                         <form asp-action="CambiarEstado" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@horario.IdHorarioVeterinario" />
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            <button type="submit" class="btn btn-danger btn-sm">
                                 Cambiar estado
                             </button>
                         </form>
@@ -59,5 +63,4 @@
         </tbody>
     </table>
 
-    <a asp-controller="Veterinarios" asp-action="Index" class="btn btn-secondary">Volver</a>
 </div>

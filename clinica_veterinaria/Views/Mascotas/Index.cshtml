@@ -5,15 +5,14 @@
 }
 @model List<Mascota>
 
-<div class="mx-auto" style="width:40%">
-    <h1>Mascotas</h1>
+<div class="mx-auto shadow-lg rounded-4 p-5" style="width:100%">
 
     @if (ViewData["HistoriaClinica"] is HistoriaClinica historia)
     {
-
-        <h2>Historia clínica de @historia.NombreMascota</h2>
-        <a asp-action="Index" class="btn btn-outline-secondary mb-3">Cerrar historia</a>
-
+        <div class="d-flex justify-content-between">
+            <h2>Historia clínica de @historia.NombreMascota</h2>
+            <a asp-action="Index" class="btn btn-outline-secondary mb-3">Cerrar historia</a>
+        </div>
         @if (historia.Registros.Count == 0)
         {
             <p>Esta mascota todavía no tiene atenciones registradas.</p>
@@ -21,34 +20,44 @@
 
         @foreach (RegistroHistoriaClinica registro in historia.Registros)
         {
-            <section class="border rounded p-3 mb-3">
-                <h3>Atención del @registro.Atencion.FechaAtencion.ToString("dd/MM/yyyy HH:mm")</h3>
-                <p><strong>Diagnóstico</strong> @registro.Atencion.Diagnostico</p>
-                <p><strong>Tratamiento</strong> @registro.Atencion.Tratamiento</p>
-                <p><strong>Observaciones</strong> @registro.Atencion.Observaciones</p>
+            <section class="border rounded-3 shadow-sm p-4 mb-4">
+                <h4>
+                    Atención del @registro.Atencion.FechaAtencion.ToString("dd/MM/yyyy HH:mm")
+                </h4>
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    <h6 class="fw-bold">Diagnóstico</h6>
+                    <p>@registro.Atencion.Diagnostico</p>
+
+                    <h6 class="fw-bold">Tratamiento</h6>
+                    <p>@registro.Atencion.Tratamiento</p>
+
+                    <h6 class="fw-bold">Observaciones</h6>
+                    <p class="mb-0">@registro.Atencion.Observaciones</p>
+                </div>
 
                 @if (registro.Servicios.Count > 0)
                 {
-                    <h4>Servicios</h4>
-                    <ul>
+                    <h5 class="fw-bold border-bottom pb-2">Servicios prestados</h5>
+                    <ul class="list-group mb-4">
                         @foreach (AtencionServicio detalle in registro.Servicios)
                         {
                             string nombreServicio = $"Servicio #{detalle.IdServicio}";
-
                             if (historia.NombresServicios.ContainsKey(detalle.IdServicio))
                             {
                                 nombreServicio = historia.NombresServicios[detalle.IdServicio];
                             }
-
-                            <li>@nombreServicio — @detalle.Costo.ToString("N2") COP</li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@nombreServicio</span>
+                                <strong class="text-success">$@detalle.Costo.ToString("N2")</strong>
+                            </li>
                         }
                     </ul>
                 }
 
                 @if (registro.Recetas.Count > 0)
                 {
-                    <h4>Recetas</h4>
-                    <ul>
+                    <h5 class="fw-bold border-bottom pb-2">Recetas médicas</h5>
+                    <ul class="list-group mb-4">
                         @foreach (Receta receta in registro.Recetas)
                         {
                             string nombreMedicamento = $"Medicamento #{receta.IdMedicamento}";
@@ -58,12 +67,25 @@
                                 nombreMedicamento = historia.NombresMedicamentos[receta.IdMedicamento];
                             }
 
-                            <li>
-                                <strong>@nombreMedicamento</strong>
-                                <div>Dosis @receta.Dosis</div>
-                                <div>Frecuencia @receta.Frecuencia</div>
-                                <div>Duración @receta.Duracion</div>
-                                <div>@receta.Indicaciones</div>
+                            <li class="list-group-item p-3">
+
+                                <h6 class="fw-bold text-primary">@nombreMedicamento</h6>
+                                <div class="d-flex gap-3 mb-3">
+                                    <div class="w-100">
+                                        <small class="text-muted">Dosis</small>
+                                        <div>@receta.Dosis</div>
+                                    </div>
+                                    <div class="w-100">
+                                        <small class="text-muted">Frecuencia</small>
+                                        <div>@receta.Frecuencia</div>
+                                    </div>
+                                    <div class="w-100">
+                                        <small class="text-muted">Duración</small>
+                                        <div>@receta.Duracion</div>
+                                    </div>
+                                </div>
+                                <strong>Indicaciones</strong>
+                                <p class="mb-0">@receta.Indicaciones</p>
                             </li>
                         }
                     </ul>
@@ -71,35 +93,46 @@
 
                 @if (registro.Remisiones.Count > 0)
                 {
-                    <h4>Remisiones</h4>
-                    <ul>
+                    <h5 class="fw-bold border-bottom pb-2">Remisiones médicas</h5>
+                    <ul class="list-group mb-4">
                         @foreach (Remision remision in registro.Remisiones)
                         {
-                            <li><strong>@remision.ClinicaDestino</strong> — @remision.Observaciones</li>
+                            <li class="list-group-item">
+                                <h6 class="fw-bold">@remision.ClinicaDestino</h6>
+                                <p class="mb-0">@remision.Observaciones</p>
+                            </li>
                         }
                     </ul>
                 }
 
-                <p><strong>Total de servicios</strong> @registro.Total.ToString("N2") COP</p>
+                <div class="bg-light border rounded-3 p-3 d-flex justify-content-between align-items-center">
+                    <strong>Total de servicios</strong>
+                    <h5 class="text-success fw-bold mb-0">
+                        $@registro.Total.ToString("N2") COP
+                    </h5>
+                </div>
             </section>
         }
     }
     else
     {
-    
-
+        <div class="d-flex justify-content-between">
+            <h2>Mascotas</h2>
+            @if (User.IsInRole("Gerente"))
+            {
+                <a asp-action="Mascotas" class="btn btn-primary mb-3">Nueva mascota</a>
+            }
+        </div>
+        
         <div asp-validation-summary="All" class="text-danger"></div>
-
-        <a asp-action="Mascotas" class="btn btn-primary mb-3">Nueva mascota</a>
-
-        <table class="table">
+        <table class="table border table-striped">
             <thead>
                 <tr>
                     <th>Nombre</th>
                     <th>Especie</th>
                     <th>Raza</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <th class="text-end">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -119,19 +152,22 @@
                         <td>@mascota.Especie</td>
                         <td>@mascota.Raza</td>
                         <td>@estado</td>
-                        <td>
+                        <td class="text-end">
                             <a asp-action="Mascotas"
                                asp-route-id="@mascota.IdMascota"
-                               class="btn btn-outline-primary btn-sm">Editar</a>
+                               class="btn btn-primary btn-sm">Editar</a>
                             <a asp-action="HistoriaClinica" asp-route-id="@mascota.IdMascota"
-                               class="btn btn-outline-primary btn-sm">Historia clínica</a>
-
-                            <form asp-action="CambiarEstado" method="post" class="d-inline">
-                                <input type="hidden" name="id" value="@mascota.IdMascota" />
-                                <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                    @accion
-                                </button>
-                            </form>
+                               class="btn btn-info btn-sm">Historia clínica</a>
+                
+                            @if (User.IsInRole("Gerente"))
+                            {
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@mascota.IdMascota" />
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        @accion
+                                    </button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

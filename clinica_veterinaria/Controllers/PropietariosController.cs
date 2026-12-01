@@ -50,6 +50,7 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Propietarios(int id, [Bind("Documento,Nombre,Apellido,Correo,Telefono")] Propietario propietario)
         {
             propietario.IdPropietario = id;
@@ -93,6 +94,7 @@ namespace clinica_veterinaria.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult CambiarEstado(int id)
         {
             try

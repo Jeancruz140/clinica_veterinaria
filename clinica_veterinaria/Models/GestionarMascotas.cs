@@ -122,7 +122,7 @@ namespace clinica_veterinaria.Models
                 registroHistoria.Recetas = recetas.Where(r => r.IdAtencion == idAtencion).ToList();
                 registroHistoria.Remisiones = remisiones.Where(r => r.IdAtencion == idAtencion).ToList();
                 registroHistoria.Servicios = servicios.Where(s => s.IdAtencion == idAtencion).ToList();
-                registroHistoria.Total = servicios.Sum(s => s.Costo);
+                registroHistoria.Total = registroHistoria.Servicios.Sum(s => s.Costo);
                 historia.Registros.Add(registroHistoria);
             }
 

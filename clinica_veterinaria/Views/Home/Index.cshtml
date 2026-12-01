@@ -5,53 +5,51 @@
 @using clinica_veterinaria.Models.enums
 @model DatosInforme
 
-<div class="text-center">
-    <h1 class="display-4">Bienvenido al portal de gestiòn de clinicas veterinarias</h1>
-</div>
-<div class="mx-auto" style="width:50%">
-    <h1>Informe de citas</h1>
+<div class="mx-auto shadow-lg p-5 rounded-4" style="width:100%">
+    <h2>Informe de citas</h2>
 
-    <form asp-controller="Home" asp-action="Index" method="get" class="mb-3">
+    <form asp-controller="Home" asp-action="Index" method="get" class="mb-3 rounded-4 p-3 shadow-sm">
         <div asp-validation-summary="All" class="text-danger"></div>
 
-        <div class="mb-3">
-            <label asp-for="FechaInicial" class="form-label">Fecha inicial</label>
-            <input asp-for="FechaInicial" type="date" class="form-control" />
+        <div class="d-flex flex-wrap gap-3 mb-3">
+            <div>
+                <label asp-for="FechaInicial" class="form-label">Fecha inicial</label>
+                <input asp-for="FechaInicial" type="date" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="FechaFinal" class="form-label">Fecha final</label>
+                <input asp-for="FechaFinal" type="date" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="Estado" class="form-label">Estado</label>
+                <select asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoCita>()" class="form-select">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div>
+                <label asp-for="IdServicio" class="form-label">ID del servicio</label>
+                <input asp-for="IdServicio" type="tel" class="form-control" />
+            </div>
+            <div>
+                <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
+                <input asp-for="IdVeterinario" type="tel" class="form-control" />
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="FechaFinal" class="form-label">Fecha final</label>
-            <input asp-for="FechaFinal" type="date" class="form-control" />
+        <div class="d-flex flex-row-reverse gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                Limpiar
+            </a>
+            <button type="submit" asp-controller="Home" asp-action="DescargarPdf" class="btn btn-outline-primary">
+                Descargar PDF
+            </button>
+            <button type="submit" class="btn btn-primary w-25">
+                Consultar
+            </button>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Estado" class="form-label">Estado</label>
-            <select asp-for="Estado"
-                    asp-items="Html.GetEnumSelectList<EstadoCita>()"
-                    class="form-select">
-                <option value="">Todos</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="IdServicio" class="form-label">ID del servicio</label>
-            <input asp-for="IdServicio" type="tel" class="form-control" />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
-            <input asp-for="IdVeterinario" type="tel" class="form-control" />
-        </div>
-
-        <button type="submit" class="btn btn-primary">Consultar</button>
-        <button type="submit"
-                asp-controller="Home"
-                asp-action="DescargarPdf"
-                class="btn btn-outline-primary">
-            Descargar PDF
-        </button>
-        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Limpiar</a>
     </form>
+
 
     @if (ViewData.ModelState.IsValid)
     {
@@ -82,36 +80,41 @@
                     canceladas++;
                 }
             }
+            <h2 class="h4 fw-bold mb-3">Citas por estado</h2>
 
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Cita</th>
-                        <th>Inicio</th>
-                        <th>Estado</th>
-                        <th>Servicio</th>
-                        <th>Veterinario</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (Cita cita in Model.Citas)
-                    {
-                        <tr>
-                            <td>@cita.IdCita</td>
-                            <td>@cita.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td>@cita.Estado</td>
-                            <td>@cita.IdServicio</td>
-                            <td>@cita.IdVeterinario</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-
-            <h2 class="mt-4">Citas por estado</h2>
-            <canvas id="graficaCitas" data-pendientes="@pendientes" data-atendidas="@atendidas" data-canceladas="@canceladas"></canvas>
+            <div class="row align-items-center mb-5">
+                <div class="col-md-7">
+                    <table class="table border table-striped">
+                        <thead>
+                            <tr>
+                                <th>Cita</th>
+                                <th>Inicio</th>
+                                <th>Estado</th>
+                                <th>Servicio</th>
+                                <th>Veterinario</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (Cita cita in Model.Citas)
+                            {
+                                <tr>
+                                    <td>@cita.IdCita</td>
+                                    <td>@cita.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@cita.Estado</td>
+                                    <td>@cita.IdServicio</td>
+                                    <td>@cita.IdVeterinario</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-5">
+                    <canvas id="graficaCitas" data-pendientes="@pendientes" data-atendidas="@atendidas" data-canceladas="@canceladas"></canvas>
+                </div>
+            </div>
         }
-
-        <h2 class="mt-4">Servicios prestados</h2>
+        <hr class="my-4" />
+        <h2 class="h4 fw-bold mb-3">Servicios prestados</h2>
         <p>Este informe usa únicamente el rango de fechas y toma la fecha de la atención.</p>
 
         @if (Model.ServiciosPrestados.Count == 0)
@@ -120,31 +123,37 @@
         }
         else
         {
-            <table id="tablaServicios" class="table">
-                <thead>
-                    <tr>
-                        <th>Servicio</th>
-                        <th>Cantidad</th>
-                        <th>Total (COP)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (DatosServicioPrestado servicio in Model.ServiciosPrestados)
-                    {
-                        <tr>
-                            <td>@servicio.NombreServicio</td>
-                            <td>@servicio.Cantidad</td>
-                            <td>@servicio.Total.ToString("N2")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <div class="mx-auto mb-4" style="max-width:320px">
-                <canvas id="graficaServicios"></canvas>
+            <div class="row align-items-center mb-5">
+                <div class="col-md-7">
+                    <table id="tablaServicios" class="table border table-striped">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Cantidad</th>
+                                <th>Total (COP)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DatosServicioPrestado servicio in Model.ServiciosPrestados)
+                            {
+                                <tr>
+                                    <td>@servicio.NombreServicio</td>
+                                    <td>@servicio.Cantidad</td>
+                                    <td>@servicio.Total.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-5">
+                    <div class="mx-auto mb-4" style="max-width:320px">
+                        <canvas id="graficaServicios"></canvas>
+                    </div>
+                </div>
             </div>
         }
-
-        <h2 class="mt-4">Veterinarios con mayor demanda</h2>
+        <hr class="my-4" />
+        <h2 class="h4 fw-bold mb-3">Veterinarios con mayor demanda</h2>
 
         @if (Model.DemandaVeterinarios.Count == 0)
         {
@@ -152,26 +161,34 @@
         }
         else
         {
-            <table id="tablaVeterinarios" class="table">
-                <thead>
-                    <tr>
-                        <th>Veterinario</th>
-                        <th>Citas asignadas</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (DatosDemandaVeterinario veterinario in Model.DemandaVeterinarios)
-                    {
-                        <tr>
-                            <td>@veterinario.NombreVeterinario</td>
-                            <td>@veterinario.CantidadCitas</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <canvas id="graficaVeterinarios"></canvas>
+            <div class="row align-items-center mb-5">
+                <div class="col-md-7">
+                    <table id="tablaVeterinarios" class="table border table-striped">
+                        <thead>
+                            <tr>
+                                <th>Veterinario</th>
+                                <th>Citas asignadas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DatosDemandaVeterinario veterinario in Model.DemandaVeterinarios)
+                            {
+                                <tr>
+                                    <td>@veterinario.NombreVeterinario</td>
+                                    <td>@veterinario.CantidadCitas</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-5">
+                    <canvas id="graficaVeterinarios"></canvas>
+                </div>
+            </div>
+
         }
-        <h2 class="mt-4">Horarios de mayor demanda</h2>
+        <hr class="my-4" />
+        <h2 class="h4 fw-bold mb-3">Horarios de mayor demanda</h2>
 
         @if (Model.DemandaHorarios.Count == 0)
         {
@@ -179,26 +196,33 @@
         }
         else
         {
-            <table id="tablaHorarios" class="table">
-                <thead>
-                    <tr>
-                        <th>Franja horaria</th>
-                        <th>Cantidad de citas</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (DatosDemandaHorario horario in Model.DemandaHorarios)
-                    {
-                        int horaFin = (horario.HoraInicio + 1) % 24;
+            <div class="row align-items-center mb-5">
+                <div class="col-md-7">
+                    <table id="tablaHorarios" class="table border table-striped">
+                        <thead>
+                            <tr>
+                                <th>Franja horaria</th>
+                                <th>Cantidad de citas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DatosDemandaHorario horario in Model.DemandaHorarios)
+                            {
+                                int horaFin = (horario.HoraInicio + 1) % 24;
 
-                        <tr>
-                            <td>@(horario.HoraInicio.ToString("00")):00 – @(horaFin.ToString("00")):00</td>
-                            <td>@horario.CantidadCitas</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-            <canvas id="graficaHorarios"></canvas>
+                                <tr>
+                                    <td>@(horario.HoraInicio.ToString("00")):00 – @(horaFin.ToString("00")):00</td>
+                                    <td>@horario.CantidadCitas</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-5">
+                    <canvas id="graficaHorarios"></canvas>
+                </div>
+            </div>
+
         }
     }
 </div>

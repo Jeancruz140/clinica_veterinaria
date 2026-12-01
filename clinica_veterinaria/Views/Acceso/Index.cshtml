@@ -4,27 +4,37 @@
 @{
 }
 
-<div class="mx-auto" style="width:50%">
+<div class="mx-auto border rounded-4 shadow-lg" style="width:50%">
 
-    <h2>Iniciar sesión</h2>
-
-    <form asp-controller="Acceso" asp-action="Index" method="post">
-
-        <div class="mb-3">
-            <label>Correo electrónico</label>
-            <input type="email" name="correo" class="form-control" required />
+    <div class="card-body p-4 p-md-5">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">
+                Clínica Veterinaria
+            </h2>
+            <p class="text-muted">
+                Inicia sesión para acceder al sistema
+            </p>
         </div>
 
-        <div class="mb-3">
-            <label>Contraseña</label>
-            <input type="password" name="contraseña" class="form-control"  required />
-        </div>
+        <form asp-controller="Acceso" asp-action="Index" method="post">
+        
+            <div class="mb-3">
+                <label>Correo electrónico</label>
+                <input type="email" name="correo" class="form-control" required />
+            </div>
 
-        <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label>Contraseña</label>
+                <input type="password" name="contraseña" class="form-control" required />
+            </div>
 
-        <button type="submit" class="btn btn-primary">
-            Ingresar
-        </button>
+            <div asp-validation-summary="All" class="text-danger"></div>
 
-    </form>
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+                Ingresar
+            </button>
+
+        </form>
+
+    </div>
 </div>

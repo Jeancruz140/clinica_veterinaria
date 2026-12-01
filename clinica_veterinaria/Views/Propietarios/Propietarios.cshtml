@@ -5,8 +5,8 @@
 }
 @model Propietario
 
-<h1>@(Model.IdPropietario == 0 ? "Nuevo propietario" : "Editar propietario")</h1>
-<div class="mx-auto" style="width: 40%">
+<div class="mx-auto border p-5 rounded-4 shadow-lg" style="width:50%">
+    <h2>@(Model.IdPropietario == 0 ? "Nuevo propietario" : "Editar propietario")</h2>
     <form asp-action="Propietarios" method="post">
         <input type="hidden" name="id" value="@Model.IdPropietario" />
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -40,8 +40,9 @@
             <input asp-for="Telefono" type="tel" class="form-control" required />
             <span asp-validation-for="Telefono" class="text-danger"></span>
         </div>
-
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a asp-action="Index" class="btn btn-secondary">Volver</a>
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-primary btn-lg w-50">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg w-25">Volver</a>
+        </div>
     </form>
 </div>

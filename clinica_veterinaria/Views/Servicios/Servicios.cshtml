@@ -5,14 +5,14 @@
 }
 @model Servicio
 
-<div class="mx-auto" style="width:50%">
+<div class="mx-auto border p-5 rounded-4 shadow-lg" style="width:50%">
     @if (Model.IdServicio == 0)
     {
-        <h1>Nuevo servicio</h1>
+        <h2>Nuevo servicio</h2>
     }
     else
     {
-        <h1>Editar servicio</h1>
+        <h2>Editar servicio</h2>
     }
 
     <form asp-action="Servicios" method="post">
@@ -29,22 +29,23 @@
             <label asp-for="Descripcion" class="form-label">Descripción</label>
             <textarea asp-for="Descripcion" class="form-control"></textarea>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Costo" class="form-label"></label>
-            <input asp-for="Costo" asp-format="{0:0.##}" type="text" inputmode="decimal"
-                   class="form-control" required />
-            <span asp-validation-for="Costo" class="text-danger"></span>
+        <div class="d-flex gap-3 mb-3">
+            <div class="w-50">
+                <label asp-for="Costo" class="form-label"></label>
+                <input asp-for="Costo" asp-format="{0:0.##}" type="text" inputmode="decimal"
+                       class="form-control" required />
+                <span asp-validation-for="Costo" class="text-danger"></span>
+            </div>
+            <div class="w-50">
+                <label asp-for="DuracionHoras" class="form-label">Duración en horas</label>
+                <input asp-for="DuracionHoras" type="tel" min="1" max="3"
+                       class="form-control" required />
+                <span asp-validation-for="DuracionHoras" class="text-danger"></span>
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="DuracionHoras" class="form-label">Duración en horas</label>
-            <input asp-for="DuracionHoras" type="tel" min="1" max="3"
-                   class="form-control" required />
-            <span asp-validation-for="DuracionHoras" class="text-danger"></span>
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-primary btn-lg w-50">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary w-50 align-content-center">Volver</a>
         </div>
-
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a asp-action="Index" class="btn btn-secondary">Volver</a>
     </form>
 </div>

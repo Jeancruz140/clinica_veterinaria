@@ -81,9 +81,30 @@
                             }
 
                             <li class="nav-item ms-sm-auto">
-                                <form asp-controller="Acceso" asp-action="Salir" method="post">
-                                    <button type="submit" class="btn btn-outline-secondary">Cerrar sesión</button>
-                                </form>
+                                @{
+                                    string? correoUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+                                    string? rolUsuario = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+                                }
+
+                                <div class="d-flex align-items-center flex-wrap gap-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="rounded-circle bg-info-subtle text-white d-inline-flex align-items-center justify-content-center"
+                                              style="width:36px;height:36px" aria-hidden="true">
+                                            👤
+                                        </span>
+
+                                        <div class="lh-sm">
+                                            <div class="fw-semibold text-break">@correoUsuario</div>
+                                            <div class="small text-muted">@rolUsuario</div>
+                                        </div>
+                                    </div>
+
+                                    <form asp-controller="Acceso" asp-action="Salir" method="post" class="m-0">
+                                        <button type="submit" class="btn btn-link text-dark text-decoration-none px-2 border">
+                                            Cerrar sesión
+                                        </button>
+                                    </form>
+                                </div>
                             </li>
                         }
                         else
@@ -97,7 +118,7 @@
             </div>
         </nav>
     </header>
-    <div class="container">
+    <div class="container ">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
@@ -105,7 +126,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - clinica_veterinaria - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - Gestor Clinica Veterinaria
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

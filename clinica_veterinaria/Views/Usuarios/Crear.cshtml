@@ -10,8 +10,8 @@
     ViewData["Title"] = "Crear usuario";
 }
 
-<div class="mx-auto" style="width:50%">
-    <h1>Crear usuario</h1>
+<div class="mx-auto border p-5 rounded-4 shadow-lg" style="width:50%">
+    <h2>Crear usuario</h2>
 
     @if (TempData["Mensaje"] is string mensaje)
     {
@@ -58,21 +58,23 @@
             </select>
         </div>
 
-        <p class="form-text">
-            Para Veterinario o Propietario, escribe el ID del registro activo correspondiente.
-            Para Administrador o Gerente, deja ambos IDs vacíos.
-        </p>
+        <div class="border p-2 rounded-4 p-3 mb-3">
+            <p class="form-text">
+                Para Veterinario o Propietario, escribe el ID del registro activo correspondiente.
+                Para Administrador o Gerente, deja ambos IDs vacíos.
+            </p>
 
-        <div class="mb-3">
-            <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
-            <input asp-for="IdVeterinario" type="number" min="1" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="IdVeterinario" class="form-label">ID del veterinario</label>
+                <input asp-for="IdVeterinario" type="number" min="1" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IdPropietario" class="form-label">ID del propietario</label>
+                <input asp-for="IdPropietario" type="number" min="1" class="form-control" />
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="IdPropietario" class="form-label">ID del propietario</label>
-            <input asp-for="IdPropietario" type="number" min="1" class="form-control" />
-        </div>
-
-        <button type="submit" class="btn btn-primary">Crear usuario</button>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Crear usuario</button>
     </form>
 </div>

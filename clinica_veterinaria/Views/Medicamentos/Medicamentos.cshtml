@@ -5,14 +5,14 @@
 }
 @model Medicamento
 
-<div class="mx-auto" style="width:50%">
+<div class="mx-auto border p-5 rounded-4 shadow-lg" style="width:50%">
     @if (Model.IdMedicamento == 0)
     {
-        <h1>Nuevo medicamento</h1>
+        <h2>Nuevo medicamento</h2>
     }
     else
     {
-        <h1>Editar medicamento</h1>
+        <h2>Editar medicamento</h2>
     }
 
     <form asp-action="Medicamentos" method="post">
@@ -25,18 +25,20 @@
             <span asp-validation-for="Nombre" class="text-danger"></span>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Presentacion" class="form-label">Presentación</label>
-            <input asp-for="Presentacion" class="form-control" required />
-            <span asp-validation-for="Presentacion" class="text-danger"></span>
+        <div class="d-flex gap-3">
+            <div class="mb-3">
+                <label asp-for="Presentacion" class="form-label">Presentación</label>
+                <input asp-for="Presentacion" class="form-control" required />
+                <span asp-validation-for="Presentacion" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Concentracion" class="form-label">Concentración</label>
+                <input asp-for="Concentracion" class="form-control" />
+            </div>
         </div>
-
-        <div class="mb-3">
-            <label asp-for="Concentracion" class="form-label">Concentración</label>
-            <input asp-for="Concentracion" class="form-control" />
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-primary btn-lg w-50">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg w-25">Volver</a>
         </div>
-
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <a asp-action="Index" class="btn btn-secondary">Volver</a>
     </form>
 </div>
